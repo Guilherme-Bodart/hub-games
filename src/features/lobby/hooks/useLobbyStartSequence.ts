@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { createImpostorRound } from '@/src/features/games/impostor/logic';
 import {
@@ -43,10 +43,26 @@ export function useLobbyStartSequence({
   t,
 }: UseLobbyStartSequenceParams) {
   const router = useRouter();
+  const [isFocused, setIsFocused] = useState(true);
+  const isFocusedRef = useRef(isFocused);
+  isFocusedRef.current = isFocused;
+  const latestLobbyRef = useRef(lobby);
+  latestLobbyRef.current = lobby;
+  const isStartingRef = useRef(false);
   const handledRemoteRoundIdRef = useRef<string | null>(null);
   const consumedStartAtRef = useRef<number | null>(null);
   const [countdownTargetAt, setCountdownTargetAt] = useState<number | null>(null);
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsFocused(true);
+      isStartingRef.current = false;
+      return () => {
+        setIsFocused(false);
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (!lobby || !isRemoteImpostorLobby) {
@@ -57,7 +73,7 @@ export function useLobbyStartSequence({
     const unsubscribe = subscribeRemoteImpostorState({
       roomCode: lobby.roomCode,
       onState: (round) => {
-        if (!round || handledRemoteRoundIdRef.current === round.id) {
+        if (!isFocusedRef.current || !round || handledRemoteRoundIdRef.current === round.id) {
           return;
         }
 
@@ -71,19 +87,26 @@ export function useLobbyStartSequence({
     });
 
     return unsubscribe;
-  }, [isRemoteImpostorLobby, lobby, router]);
+  }, [isRemoteImpostorLobby, lobby?.gameId, lobby?.roomCode, router]);
 
   const startGameNow = useCallback(async () => {
-    if (!lobby) {
+    const activeLobby = latestLobbyRef.current;
+    if (!isFocusedRef.current || !activeLobby || isStartingRef.current) {
       return;
     }
+    isStartingRef.current = true;
 
     if (isRemoteImpostorLobby && isLocalHost) {
       try {
-        const initialRound = createImpostorRound({ lobby, locale });
+        const initialRound = createImpostorRound({ lobby: activeLobby, locale });
         handledRemoteRoundIdRef.current = initialRound.id;
-        await initializeRemoteImpostorRound(lobby.roomCode, initialRound, lobby.selectedDeviceId);
+        await initializeRemoteImpostorRound(
+          activeLobby.roomCode,
+          initialRound,
+          activeLobby.selectedDeviceId
+        );
       } catch (error) {
+        isStartingRef.current = false;
         Alert.alert(
           'Impostor',
           error instanceof Error && error.message ? error.message : t('lobby.startErrorImpostor')
@@ -94,9 +117,14 @@ export function useLobbyStartSequence({
 
     if (isRemoteSintoniaLobby && isLocalHost) {
       try {
-        const initialRound = createSintoniaRound({ lobby, locale });
-        await initializeRemoteSintoniaRound(lobby.roomCode, initialRound, lobby.selectedDeviceId);
+        const initialRound = createSintoniaRound({ lobby: activeLobby, locale });
+        await initializeRemoteSintoniaRound(
+          activeLobby.roomCode,
+          initialRound,
+          activeLobby.selectedDeviceId
+        );
       } catch (error) {
+        isStartingRef.current = false;
         Alert.alert(
           'Sintonia',
           error instanceof Error && error.message ? error.message : t('lobby.startErrorSintonia')
@@ -108,9 +136,9 @@ export function useLobbyStartSequence({
     triggerGameFeedback('result');
     router.push({
       pathname: '/game/[gameId]',
-      params: { gameId: lobby.gameId },
+      params: { gameId: activeLobby.gameId },
     });
-  }, [isLocalHost, isRemoteImpostorLobby, isRemoteSintoniaLobby, lobby, locale, router, t]);
+  }, [isLocalHost, isRemoteImpostorLobby, isRemoteSintoniaLobby, locale, router, t]);
 
   const beginStartSequence = useCallback(async () => {
     if (!lobby || !canStartGame || !canHostStartThisLobby) {
@@ -136,20 +164,40 @@ export function useLobbyStartSequence({
   }, [canHostStartThisLobby, canStartGame, lobby, scheduleRemoteStart, t]);
 
   useEffect(() => {
+    isStartingRef.current = false;
+  }, [lobby?.roomCode]);
+
+  useEffect(() => {
+    if (!isFocused) {
+      setCountdownTargetAt(null);
+      return;
+    }
     if (!lobby || lobby.mode !== 'remote') {
       consumedStartAtRef.current = null;
       return;
     }
+    if (!lobby.startAt) {
+      isStartingRef.current = false;
+      setCountdownTargetAt(null);
+      return;
+    }
+    if (lobby.startAt === consumedStartAtRef.current) {
+      return;
+    }
     setCountdownTargetAt(lobby.startAt);
-  }, [lobby?.mode, lobby?.startAt]);
+  }, [isFocused, lobby?.mode, lobby?.startAt]);
 
   useEffect(() => {
-    if (!countdownTargetAt || !lobby) {
+    if (!countdownTargetAt || !latestLobbyRef.current) {
       setCountdownValue(null);
       return;
     }
 
     const syncCountdown = () => {
+      const activeLobby = latestLobbyRef.current;
+      if (!isFocusedRef.current || !activeLobby) {
+        return;
+      }
       const remainingMs = countdownTargetAt - Date.now();
       const nextValue = Math.max(0, Math.ceil(remainingMs / 1000));
       setCountdownValue(nextValue);
@@ -163,7 +211,7 @@ export function useLobbyStartSequence({
 
       void (async () => {
         await startGameNow();
-        if (lobby.mode === 'remote' && isLocalHost) {
+        if (activeLobby.mode === 'remote' && isLocalHost) {
           setTimeout(() => {
             void clearRemoteStart().catch(() => undefined);
           }, 1600);
@@ -174,7 +222,7 @@ export function useLobbyStartSequence({
     syncCountdown();
     const interval = setInterval(syncCountdown, 120);
     return () => clearInterval(interval);
-  }, [clearRemoteStart, countdownTargetAt, isLocalHost, lobby, startGameNow]);
+  }, [clearRemoteStart, countdownTargetAt, isLocalHost, startGameNow]);
 
   return {
     countdownValue,

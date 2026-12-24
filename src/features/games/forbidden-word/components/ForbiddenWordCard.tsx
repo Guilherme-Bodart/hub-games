@@ -1,9 +1,10 @@
-import { SymbolView } from 'expo-symbols';
-import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ForbiddenCardItem } from '@/src/features/games/forbidden-word/content';
-import { TURN_DURATION_SECONDS } from '@/src/features/games/forbidden-word/hooks/useForbiddenWordGame';
-import { forbiddenWordStyles as styles } from '@/src/features/games/forbidden-word/styles/forbiddenWordStyles';
+import {
+  FORBIDDEN_CATEGORIES,
+  ForbiddenCardItem,
+} from '@/src/features/games/forbidden-word/content';
 import { Locale } from '@/src/i18n';
 import { ELEVATION_STYLES, getGameAccent, useTheme } from '@/src/theme';
 
@@ -23,173 +24,184 @@ export function ForbiddenWordCard({
   const { theme } = useTheme();
   const accent = getGameAccent('forbidden-word');
   const isPt = locale === 'pt';
+  const mainCategory = card.categories[0];
+  const categoryLabel =
+    FORBIDDEN_CATEGORIES.find((cat) => cat.id === mainCategory)?.label[locale] ?? '';
   const isUrgent = timeLeft <= 10;
-  const progressRatio = Math.max(0, Math.min(1, timeLeft / TURN_DURATION_SECONDS));
-  const timerColor = isUrgent ? theme.semantic.status.error : accent.primary;
-  const timerBg = isUrgent ? '#FFF1F2' : accent.tint;
 
   return (
-    <View style={styles.cardContainer}>
+    <View style={styles.root}>
       <View
         style={[
-          styles.tabooCard,
+          styles.card,
           ELEVATION_STYLES.hero,
           {
             backgroundColor: theme.semantic.bg.surface,
-            borderColor: isUrgent ? theme.semantic.status.error : theme.semantic.border.hairline,
+            borderColor: isUrgent ? '#EF4444' : theme.semantic.border.hairline,
           },
         ]}>
-        <View style={[styles.timerStrip, { backgroundColor: theme.semantic.bg.surface }]}>
-          <View style={styles.timerHeaderRow}>
+        {categoryLabel ? (
+          <View style={[styles.categoryPill, { backgroundColor: accent.tint }]}>
             <Text
               style={[
-                styles.timerLabel,
+                styles.categoryText,
                 {
-                  color: isUrgent ? theme.semantic.status.error : theme.semantic.text.secondary,
-                  fontFamily: theme.semantic.typography.titleFamily,
+                  color: accent.plinth,
+                  fontFamily: theme.semantic.typography.numberFamily,
+                  fontWeight: theme.semantic.typography.numberWeight,
                 },
               ]}>
-              {isUrgent
-                ? isPt
-                  ? 'CORRE! ÚLTIMOS SEGUNDOS'
-                  : 'HURRY! FINAL SECONDS'
-                : isPt
-                  ? 'TEMPO RESTANTE'
-                  : 'TIME REMAINING'}
+              {categoryLabel}
             </Text>
-            <View
-              style={[
-                styles.timerValuePill,
-                { backgroundColor: timerBg, borderColor: timerColor },
-              ]}>
+          </View>
+        ) : null}
+
+        <Text
+          adjustsFontSizeToFit
+          minimumFontScale={0.68}
+          numberOfLines={2}
+          style={[
+            styles.mainWord,
+            {
+              color: theme.semantic.text.primary,
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
+            },
+          ]}>
+          {card.word[locale]}
+        </Text>
+
+        <View style={[styles.divider, { backgroundColor: 'rgba(15, 23, 42, 0.08)' }]} />
+
+        <Text
+          style={[
+            styles.dontSayLabel,
+            {
+              fontFamily: theme.semantic.typography.numberFamily,
+              fontWeight: theme.semantic.typography.numberWeight,
+            },
+          ]}>
+          {isPt ? 'NÃO DIGA' : "DON'T SAY"}
+        </Text>
+
+        <View style={styles.forbiddenList}>
+          {card.forbidden[locale].map((word, idx) => (
+            <View key={`${card.id}-f-${idx}`} style={styles.forbiddenRow}>
+              <Ionicons name="close-circle" size={18} color="#EF4444" />
               <Text
                 style={[
-                  styles.timerValueText,
+                  styles.forbiddenWord,
                   {
-                    color: timerColor,
-                    fontFamily: theme.semantic.typography.numberFamily,
-                    fontWeight: theme.semantic.typography.numberWeight,
+                    color: theme.semantic.text.primary,
+                    fontFamily: theme.semantic.typography.titleFamily,
+                    fontWeight: theme.semantic.typography.titleWeight,
                   },
                 ]}>
-                {timeLeft}s
+                {word}
               </Text>
             </View>
-          </View>
-          <View style={[styles.timerTrack, { backgroundColor: theme.semantic.bg.subtle }]}>
-            <View
-              style={[
-                styles.timerFill,
-                {
-                  width: `${Math.round(progressRatio * 100)}%`,
-                  backgroundColor: timerColor,
-                },
-              ]}
-            />
-          </View>
-        </View>
-
-        <View style={[styles.mainWordBanner, { backgroundColor: accent.primary }]}>
-          <Text
-            style={[
-              styles.mainWordSubLabel,
-              {
-                color: '#FFEDD5',
-                fontFamily: theme.semantic.typography.titleFamily,
-              },
-            ]}>
-            {isPt ? 'FAÇA O GRUPO ACERTAR' : 'MAKE THEM GUESS'}
-          </Text>
-          <Text
-            style={[
-              styles.mainWordTitle,
-              {
-                color: accent.textOnPrimary,
-                fontFamily: theme.semantic.typography.numberFamily,
-                fontWeight: theme.semantic.typography.numberWeight,
-              },
-            ]}>
-            {card.word[locale]}
-          </Text>
-        </View>
-
-        <View style={styles.forbiddenSection}>
-          <Text
-            style={[
-              styles.forbiddenHeader,
-              {
-                color: theme.semantic.status.error,
-                fontFamily: theme.semantic.typography.titleFamily,
-              },
-            ]}>
-            {isPt ? 'PROIBIDO FALAR (4 PALAVRAS)' : 'FORBIDDEN WORDS (4)'}
-          </Text>
-          <View style={styles.forbiddenGrid}>
-            {card.forbidden[locale].map((forbiddenWord) => (
-              <View
-                key={forbiddenWord}
-                style={[
-                  styles.forbiddenChip,
-                  {
-                    backgroundColor: '#FFF1F2',
-                    borderColor: '#FECDD3',
-                  },
-                ]}>
-                <SymbolView
-                  name={{ ios: 'nosign', android: 'block', web: 'block' }}
-                  size={14}
-                  tintColor={theme.semantic.status.error}
-                />
-                <Text
-                  numberOfLines={2}
-                  style={[
-                    styles.forbiddenWordText,
-                    {
-                      color: theme.semantic.text.primary,
-                      fontFamily: theme.semantic.typography.titleFamily,
-                    },
-                  ]}>
-                  {forbiddenWord}
-                </Text>
-              </View>
-            ))}
-          </View>
+          ))}
         </View>
       </View>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={isPt ? 'Buzina: Falou palavra proibida' : 'Buzzer: Said forbidden word'}
         onPress={onBuzz}
-        style={[
-          styles.buzzerPlinth,
-          ELEVATION_STYLES.card,
-          { backgroundColor: '#BE123C' },
+        style={({ pressed }) => [
+          styles.buzzButton,
+          { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
         ]}>
-        {({ pressed }) => (
-          <View
-            style={[
-              styles.buzzerFace,
-              {
-                backgroundColor: theme.semantic.status.error,
-                borderColor: '#E11D48',
-                transform: [{ translateY: pressed ? 3 : 0 }],
-              },
-            ]}>
-            <SymbolView
-              name={{ ios: 'bell.fill', android: 'notifications_active', web: 'notifications_active' }}
-              size={19}
-              tintColor="#FFFFFF"
-            />
-            <Text
-              style={[
-                styles.buzzerText,
-                { fontFamily: theme.semantic.typography.titleFamily },
-              ]}>
-              {isPt ? 'BUZINA! FALOU PROIBIDA' : 'BUZZER! FORBIDDEN WORD'}
-            </Text>
-          </View>
-        )}
+        <Ionicons name="megaphone-outline" size={20} color="#EF4444" />
+        <Text
+          style={[
+            styles.buzzText,
+            {
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
+            },
+          ]}>
+          {isPt ? 'BUZINA' : 'BUZZER'}
+        </Text>
       </Pressable>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    paddingHorizontal: 2,
+  },
+  card: {
+    width: '100%',
+    borderRadius: 28,
+    borderWidth: 1,
+    paddingHorizontal: 24,
+    paddingVertical: 26,
+    alignItems: 'center',
+    gap: 14,
+  },
+  categoryPill: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  categoryText: {
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  mainWord: {
+    fontSize: 34,
+    lineHeight: 40,
+    textAlign: 'center',
+    width: '100%',
+  },
+  divider: {
+    width: '100%',
+    height: 1,
+    marginVertical: 2,
+  },
+  dontSayLabel: {
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 1.2,
+    color: '#EF4444',
+  },
+  forbiddenList: {
+    width: '100%',
+    gap: 10,
+    alignItems: 'center',
+  },
+  forbiddenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  forbiddenWord: {
+    fontSize: 19,
+    lineHeight: 24,
+  },
+  buzzButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 28,
+    borderRadius: 999,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  buzzText: {
+    fontSize: 15,
+    lineHeight: 19,
+    letterSpacing: 0.8,
+    color: '#EF4444',
+  },
+});

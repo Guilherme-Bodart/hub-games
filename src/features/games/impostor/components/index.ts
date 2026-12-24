@@ -1,6 +1,8 @@
+export { ClueDrumRoller } from '@/src/features/games/impostor/components/ClueDrumRoller';
 export { CluesComposerDock } from '@/src/features/games/impostor/components/CluesComposerDock';
 export { CluesHeroPanel } from '@/src/features/games/impostor/components/CluesHeroPanel';
 export { ClueSlotCard } from '@/src/features/games/impostor/components/ClueSlotCard';
+export { CycleDecisionCard } from '@/src/features/games/impostor/components/CycleDecisionCard';
 export { ImpostorCluesPhase } from '@/src/features/games/impostor/components/CluesPhase';
 export { ImpostorGuessingPhase } from '@/src/features/games/impostor/components/GuessingPhase';
 export { ImpostorRoundHeader } from '@/src/features/games/impostor/components/RoundHeader';
@@ -8,5 +10,5 @@ export { ImpostorRulesModal } from '@/src/features/games/impostor/components/Rul
 export { PlayerClueCard } from '@/src/features/games/impostor/components/PlayerClueCard';
 export { ImpostorResultPhase } from '@/src/features/games/impostor/components/ResultPhase';
 export { ImpostorRevealPhase } from '@/src/features/games/impostor/components/RevealPhase';
-export { ImpostorRoundDecisionPhase } from '@/src/features/games/impostor/components/RoundDecisionPhase';
 export { ImpostorVotingPhase } from '@/src/features/games/impostor/components/VotingPhase';
+export { VotingPlayerCard } from '@/src/features/games/impostor/components/VotingPlayerCard';

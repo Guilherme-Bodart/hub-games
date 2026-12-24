@@ -26,6 +26,7 @@ export type ImpostorRoundResult = {
 
 export type ImpostorRound = {
   id: string;
+  promptId?: string;
   mode: ImpostorPromptMode;
   theme: string;
   civilPrompt: string;

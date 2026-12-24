@@ -1,8 +1,13 @@
-import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ComponentProps } from 'react';
+import { LayoutChangeEvent, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ELEVATION_STYLES, useTheme } from '@/src/theme';
+import { useTheme } from '@/src/theme';
 import { Button } from '@/src/ui/atoms/Button';
+import { useReportFooterHeight } from '@/src/ui/atoms/GameScreenShell';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type DockAction = {
   label: string;
@@ -10,6 +15,8 @@ type DockAction = {
   disabled?: boolean;
   loading?: boolean;
   variant?: 'primary' | 'secondary' | 'accent' | 'ghost' | 'destructive';
+  leftIcon?: IconName;
+  rightIcon?: IconName;
   color?: string;
   plinthColor?: string;
   textColor?: string;
@@ -33,18 +40,24 @@ export function BottomActionDock({
 }: BottomActionDockProps) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const reportFooterHeight = useReportFooterHeight();
   const isRow = layout === 'row' && Boolean(secondaryAction);
+
+  const handleLayout = reportFooterHeight
+    ? (event: LayoutChangeEvent) => {
+        reportFooterHeight(event.nativeEvent.layout.height);
+      }
+    : undefined;
 
   return (
     <View
+      onLayout={handleLayout}
       style={[
         styles.root,
-        ELEVATION_STYLES.floating,
         {
-          backgroundColor: theme.semantic.bg.surface,
-          borderTopColor: theme.semantic.border.hairline,
+          backgroundColor: theme.semantic.bg.app,
           paddingHorizontal: theme.semantic.layout.spacing.md,
-          paddingTop: 12,
+          paddingTop: 10,
           paddingBottom: Math.max(16, insets.bottom + 8),
         },
         style,
@@ -71,6 +84,8 @@ export function BottomActionDock({
               disabled={secondaryAction.disabled}
               loading={secondaryAction.loading}
               variant={secondaryAction.variant ?? 'secondary'}
+              leftIcon={secondaryAction.leftIcon}
+              rightIcon={secondaryAction.rightIcon}
               color={secondaryAction.color}
               plinthColor={secondaryAction.plinthColor}
               textColor={secondaryAction.textColor}
@@ -84,6 +99,8 @@ export function BottomActionDock({
             disabled={primaryAction.disabled}
             loading={primaryAction.loading}
             variant={primaryAction.variant}
+            leftIcon={primaryAction.leftIcon}
+            rightIcon={primaryAction.rightIcon}
             color={primaryAction.color}
             plinthColor={primaryAction.plinthColor}
             textColor={primaryAction.textColor}
@@ -97,6 +114,8 @@ export function BottomActionDock({
               disabled={secondaryAction.disabled}
               loading={secondaryAction.loading}
               variant={secondaryAction.variant ?? 'ghost'}
+              leftIcon={secondaryAction.leftIcon}
+              rightIcon={secondaryAction.rightIcon}
               color={secondaryAction.color}
               plinthColor={secondaryAction.plinthColor}
               textColor={secondaryAction.textColor}
@@ -116,21 +135,20 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderTopWidth: 1,
   },
   inner: {
     width: '100%',
     maxWidth: 620,
     alignSelf: 'center',
-    gap: 8,
+    gap: 12,
   },
   actionsStacked: {
-    gap: 8,
+    gap: 12,
   },
   actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   fullButton: {
     width: '100%',

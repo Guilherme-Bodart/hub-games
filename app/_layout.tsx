@@ -6,18 +6,19 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 
 import { AppStartupLoadingScreen } from '@/src/bootstrap/AppStartupLoadingScreen';
 import { preloadWarmBootAssets } from '@/src/bootstrap/warmBoot';
 import { useLobbySessionStore } from '@/src/features/lobby';
-import { usePreferencesStore } from '@/src/features/settings/preferencesStore';
 import { I18nProvider, useI18n } from '@/src/i18n';
 import {
   ensureFirebaseAnonymousAuth,
   FirebaseConnectionState,
   subscribeFirebaseConnection,
 } from '@/src/integrations/firebase';
+import { usePreferencesStore } from '@/src/shared/preferences';
 import { ThemeProvider, useTheme } from '@/src/theme';
 import { triggerGameFeedback } from '@/src/ui/feedback';
 import { MotionProvider, useReducedMotion } from '@/src/ui/motion';
@@ -37,7 +38,6 @@ export default function RootLayout() {
     Nunito_800ExtraBold,
   });
   const [bootReady, setBootReady] = useState(false);
-  const [connectionState, setConnectionState] = useState<FirebaseConnectionState>('connecting');
   const previousConnectionState = useRef<FirebaseConnectionState | null>(null);
   const didRestoreRemoteSessionRef = useRef(false);
   const restoreRemoteSessionIfAny = useLobbySessionStore((state) => state.restoreRemoteSessionIfAny);
@@ -56,15 +56,11 @@ export default function RootLayout() {
 
     let active = true;
 
-    const warmBoot = async () => {
-      await Promise.all([preloadWarmBootAssets(), hydratePreferences()]);
-
+    void Promise.all([preloadWarmBootAssets(), hydratePreferences()]).then(() => {
       if (active) {
         setBootReady(true);
       }
-    };
-
-    void warmBoot();
+    });
 
     return () => {
       active = false;
@@ -84,7 +80,6 @@ export default function RootLayout() {
       const nextState = status.state;
       const lastState = previousConnectionState.current;
       previousConnectionState.current = nextState;
-      setConnectionState(nextState);
 
       if (lastState !== nextState) {
         if (nextState === 'disconnected') {
@@ -94,12 +89,10 @@ export default function RootLayout() {
         }
       }
 
-      if (!__DEV__) {
-        return;
+      if (__DEV__) {
+        const detail = status.message ? ` (${status.message})` : '';
+        console.log(`[firebase] ${status.state}${detail}`);
       }
-
-      const detail = status.message ? ` (${status.message})` : '';
-      console.log(`[firebase] ${status.state}${detail}`);
     });
 
     return unsubscribe;
@@ -134,22 +127,20 @@ export default function RootLayout() {
     return null;
   }
 
-  if (!bootReady) {
-    return <AppStartupLoadingScreen />;
-  }
-
   return (
-    <ThemeProvider>
-      <I18nProvider>
-        <MotionProvider>
-          <RootLayoutNav connectionState={connectionState} />
-        </MotionProvider>
-      </I18nProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider>
+        <I18nProvider>
+          <MotionProvider>
+            {bootReady ? <RootLayoutNav /> : <AppStartupLoadingScreen />}
+          </MotionProvider>
+        </I18nProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 
-function RootLayoutNav({ connectionState: _connectionState }: { connectionState: FirebaseConnectionState }) {
+function RootLayoutNav() {
   const { theme } = useTheme();
   const { t } = useI18n();
   const reduceMotion = useReducedMotion();
@@ -189,10 +180,7 @@ function RootLayoutNav({ connectionState: _connectionState }: { connectionState:
           }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="lobby" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="game/[gameId]"
-            options={{ headerShown: false, title: t('tabs.lobby') }}
-          />
+          <Stack.Screen name="game/[gameId]" options={{ headerShown: false }} />
           <Stack.Screen
             name="modal"
             options={{ presentation: 'card', headerShown: true, title: t('settings.title') }}

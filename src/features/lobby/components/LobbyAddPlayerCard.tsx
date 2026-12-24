@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { type GameAccentPalette, useTheme } from '@/src/theme';
 
@@ -18,6 +18,7 @@ export const LobbyAddPlayerCard = memo(function LobbyAddPlayerCard({
   accessibilityLabel,
 }: LobbyAddPlayerCardProps) {
   const { theme } = useTheme();
+  const displayLabel = label.trim().startsWith('+') ? label.trim() : `+ ${label.trim()}`;
 
   return (
     <Pressable
@@ -25,64 +26,48 @@ export const LobbyAddPlayerCard = memo(function LobbyAddPlayerCard({
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.card,
+        styles.bar,
         {
           backgroundColor: theme.semantic.bg.surface,
           borderColor: theme.semantic.border.strong,
           opacity: pressed ? 0.85 : 1,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
+          transform: [{ scale: pressed ? 0.985 : 1 }],
         },
       ]}>
-      <View
-        style={[
-          styles.iconCircle,
-          {
-            backgroundColor: gameAccent.tint,
-            borderColor: theme.semantic.border.hairline,
-          },
-        ]}>
-        <Ionicons name="add" size={26} color={gameAccent.primary} />
-      </View>
+      <Ionicons name="person-add-outline" size={19} color={gameAccent.primary} />
       <Text
-        numberOfLines={2}
+        numberOfLines={1}
         style={[
           styles.label,
           {
-            color: theme.semantic.text.primary,
+            color: gameAccent.primary,
             fontFamily: theme.semantic.typography.titleFamily,
             fontWeight: theme.semantic.typography.titleWeight,
           },
         ]}>
-        {label}
+        {displayLabel}
       </Text>
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  card: {
-    minHeight: 164,
+  bar: {
     width: '100%',
-    borderRadius: 20,
+    minHeight: 54,
+    borderRadius: 18,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    paddingHorizontal: 14,
-    paddingVertical: 18,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-  },
-  iconCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: 8,
   },
   label: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 16,
+    lineHeight: 20,
     textAlign: 'center',
   },
 });

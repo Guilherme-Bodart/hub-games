@@ -1,82 +1,94 @@
-import { SymbolView } from 'expo-symbols';
 import { Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import { RevealCardBackContent } from '@/src/features/games/shared/reveal-card/components/RevealCardBackContent';
+import { revealCardStyles as styles } from '@/src/features/games/shared/reveal-card/styles/revealCardStyles';
 import {
   RevealCardContent,
   RevealCardCopy,
   RevealCardPlayer,
   RevealCardVisualTokens,
 } from '@/src/features/games/shared/reveal-card/types/revealCard.types';
-import { revealCardStyles as styles } from '@/src/features/games/shared/reveal-card/styles/revealCardStyles';
 import { ThemeTokens } from '@/src/theme/types';
+import { AvatarSprite } from '@/src/ui/atoms';
 
 type RevealCardBackFaceProps = {
-  backFaceStyle: object;
   content: RevealCardContent;
   copy: RevealCardCopy;
+  isCompact: boolean;
   player: RevealCardPlayer | null;
   theme: ThemeTokens;
   visuals: RevealCardVisualTokens;
 };
 
 export function RevealCardBackFace({
-  backFaceStyle,
   content,
   copy,
+  isCompact,
   player,
   theme,
   visuals,
 }: RevealCardBackFaceProps) {
   return (
-    <Animated.View style={[styles.flipFace, backFaceStyle]}>
+    <View style={[styles.flipFace, isCompact ? styles.flipFaceCompact : null]}>
       {player ? (
         <>
           <View style={styles.revealedHeader}>
-            <View
-              style={[
-                styles.revealedIconWrap,
-                {
-                  backgroundColor: visuals.revealHeaderBackgroundColor,
-                  borderColor: visuals.revealHeaderBorderColor,
-                },
-              ]}>
-              <SymbolView
-                name={{ android: 'auto_awesome', ios: 'sparkles', web: 'auto_awesome' }}
-                size={16}
-                tintColor={visuals.revealHeaderTintColor}
-              />
+            <View style={styles.revealedPlayerChip}>
+              <AvatarSprite avatarId={player.avatarId} size={34} />
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.revealedPlayerName,
+                  {
+                    color: theme.semantic.text.primary,
+                    fontFamily: theme.semantic.typography.titleFamily,
+                    fontWeight: theme.semantic.typography.titleWeight,
+                  },
+                ]}>
+                {player.name}
+              </Text>
             </View>
-
-            <Text
-              style={[
-                styles.subtleLabel,
-                {
-                  color: visuals.revealLabelColor,
-                  fontFamily: theme.semantic.typography.bodyFamily,
-                  fontWeight: theme.semantic.typography.bodyWeight,
-                },
-              ]}>
-              {content.revealedLabel}
-            </Text>
           </View>
 
-          <RevealCardBackContent content={content} theme={theme} visuals={visuals} />
+          <RevealCardBackContent
+            content={content}
+            isCompact={isCompact}
+            theme={theme}
+            visuals={visuals}
+          />
 
-          <Text
-            style={[
-              styles.hintText,
-              {
-                color: visuals.revealHintColor,
-                fontFamily: theme.semantic.typography.bodyFamily,
-                fontWeight: theme.semantic.typography.bodyWeight,
-              },
-            ]}>
-            {copy.releaseHintLabel}
-          </Text>
+          <View style={styles.backFooter}>
+            <View style={styles.releaseHintPill}>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.hintText,
+                  {
+                    color: theme.semantic.text.secondary,
+                    fontFamily: theme.semantic.typography.bodyFamily,
+                    fontWeight: theme.semantic.typography.bodyWeight,
+                  },
+                ]}>
+                {copy.releaseHintLabel}
+              </Text>
+            </View>
+            {content.footerTag ? (
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.footerTagText,
+                  {
+                    color: visuals.revealLabelColor,
+                    fontFamily: theme.semantic.typography.bodyFamily,
+                    fontWeight: theme.semantic.typography.bodyWeight,
+                  },
+                ]}>
+                {content.footerTag}
+              </Text>
+            ) : null}
+          </View>
         </>
       ) : null}
-    </Animated.View>
+    </View>
   );
 }

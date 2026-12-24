@@ -1,14 +1,18 @@
-import { Pressable, ScrollView } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
-import { AVATAR_ASSET_TOTAL } from '@/src/features/lobby/avatarCatalog';
+import { AVATAR_ASSET_TOTAL } from '@/src/shared/avatars';
 import { styles } from '@/src/features/catalog/styles/catalogStyles';
 import { useI18n } from '@/src/i18n';
 import { ELEVATION_STYLES, HUB_DEFAULT_ACCENT, useTheme } from '@/src/theme';
-import { AvatarSprite, Modal } from '@/src/ui/atoms';
+import { AvatarSprite, IconCircleButton, Modal } from '@/src/ui/atoms';
 
 type CatalogAvatarPickerModalProps = {
   visible: boolean;
   selectedAvatarId: number;
+  nicknameDraft: string;
+  onNicknameDraftChange: (value: string) => void;
+  onCommitNicknameEdit: () => void;
+  onShuffleNickname: () => void;
   onSelectAvatar: (avatarId: number) => void;
   onClose: () => void;
 };
@@ -18,6 +22,10 @@ const avatarIds = Array.from({ length: AVATAR_ASSET_TOTAL }, (_, index) => index
 export function CatalogAvatarPickerModal({
   visible,
   selectedAvatarId,
+  nicknameDraft,
+  onNicknameDraftChange,
+  onCommitNicknameEdit,
+  onShuffleNickname,
   onSelectAvatar,
   onClose,
 }: CatalogAvatarPickerModalProps) {
@@ -31,8 +39,39 @@ export function CatalogAvatarPickerModal({
       closeStyle="solid"
       title={t('catalog.avatarPickerTitle')}
       subtitle={t('catalog.avatarPickerSubtitle')}>
+      <View style={styles.profileNicknameRow}>
+        <TextInput
+          value={nicknameDraft}
+          onChangeText={(value) => onNicknameDraftChange(value.slice(0, 20))}
+          onSubmitEditing={onCommitNicknameEdit}
+          onBlur={onCommitNicknameEdit}
+          maxLength={20}
+          returnKeyType="done"
+          placeholder={t('catalog.nicknamePlaceholder')}
+          placeholderTextColor={theme.semantic.input.placeholder}
+          underlineColorAndroid="transparent"
+          style={[
+            styles.profileNicknameInput,
+            {
+              backgroundColor: theme.semantic.input.bg,
+              borderColor: theme.semantic.input.border,
+              color: theme.semantic.input.text,
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
+            },
+          ]}
+        />
+        <IconCircleButton
+          icon="shuffle-outline"
+          accessibilityLabel={t('catalog.shuffleNickname')}
+          onPress={onShuffleNickname}
+          iconSize={20}
+        />
+      </View>
+
       <ScrollView
-        showsVerticalScrollIndicator={false}
+        style={styles.avatarScroll}
+        showsVerticalScrollIndicator
         contentContainerStyle={styles.avatarGrid}>
         {avatarIds.map((avatarId) => {
           const isSelected = avatarId === selectedAvatarId;

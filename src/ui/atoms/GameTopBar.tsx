@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
+import { Ionicons } from '@expo/vector-icons';
 import { ComponentProps, useEffect } from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -9,12 +9,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { ELEVATION_STYLES, useTheme } from '@/src/theme';
-import { withAlpha } from '@/src/theme/utils';
+import { useTheme } from '@/src/theme';
+import { IconCircleButton } from '@/src/ui/atoms/IconCircleButton';
 import { useReducedMotion } from '@/src/ui/motion';
 
 type GameTopBarTone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
-type GameTopBarSymbolName = ComponentProps<typeof SymbolView>['name'];
+type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
 type GameTopBarProps = {
   title: string;
@@ -23,11 +23,11 @@ type GameTopBarProps = {
   statusTone?: GameTopBarTone;
   statusLabel?: string;
   onPressLeft?: () => void;
-  leftSymbolName?: GameTopBarSymbolName;
+  leftIcon?: IoniconName;
   leftAccessibilityLabel?: string;
   onPressRight?: () => void;
+  rightIcon?: IoniconName;
   rightLabel?: string;
-  rightSymbolName?: GameTopBarSymbolName;
   rightAccessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -39,11 +39,11 @@ export function GameTopBar({
   statusTone = 'success',
   statusLabel,
   onPressLeft,
-  leftSymbolName = { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
+  leftIcon = 'arrow-back',
   leftAccessibilityLabel = 'Voltar',
   onPressRight,
+  rightIcon,
   rightLabel = '?',
-  rightSymbolName,
   rightAccessibilityLabel = 'Abrir opções',
   style,
 }: GameTopBarProps) {
@@ -52,6 +52,8 @@ export function GameTopBar({
   const pulse = useSharedValue(1);
   const toneColor =
     statusTone === 'neutral' ? theme.semantic.text.muted : theme.semantic.status[statusTone];
+  const resolvedRightIcon: IoniconName =
+    rightIcon ?? (rightLabel === '?' ? 'help' : 'information-circle-outline');
 
   useEffect(() => {
     if (reduceMotion) {
@@ -71,32 +73,16 @@ export function GameTopBar({
   }));
 
   return (
-    <View
-      style={[
-        styles.container,
-        ELEVATION_STYLES.card,
-        {
-          backgroundColor: theme.semantic.bg.surface,
-          borderColor: theme.semantic.border.hairline,
-        },
-        style,
-      ]}>
+    <View style={[styles.container, style]}>
       {onPressLeft ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={leftAccessibilityLabel}
+        <IconCircleButton
+          icon={leftIcon}
           onPress={onPressLeft}
-          style={({ pressed }) => [
-            styles.iconButton,
-            {
-              backgroundColor: theme.semantic.bg.subtle,
-              borderColor: theme.semantic.border.hairline,
-              opacity: pressed ? 0.72 : 1,
-            },
-          ]}>
-          <SymbolView name={leftSymbolName} size={18} tintColor={theme.semantic.text.primary} />
-        </Pressable>
-      ) : null}
+          accessibilityLabel={leftAccessibilityLabel}
+        />
+      ) : (
+        <View style={styles.edgeSpacer} />
+      )}
 
       <View style={styles.titleWrap}>
         <Text
@@ -111,89 +97,61 @@ export function GameTopBar({
           ]}>
           {title}
         </Text>
-        {subtitle ? (
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.subtitle,
-              {
-                color: theme.semantic.text.secondary,
-                fontFamily: theme.semantic.typography.bodyFamily,
-                fontWeight: theme.semantic.typography.bodyWeight,
-              },
-            ]}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.rightActions}>
-        {showStatus ? (
-          statusLabel ? (
-            <View
-              style={[
-                styles.statusPill,
-                {
-                  borderColor: withAlpha(toneColor, 0.28),
-                  backgroundColor: withAlpha(toneColor, 0.12),
-                },
-              ]}>
-              <Animated.View
-                style={[styles.statusDot, pulseStyle, { backgroundColor: toneColor }]}
-              />
+        {subtitle || (showStatus && statusLabel) ? (
+          <View style={styles.subtitleRow}>
+            {subtitle ? (
               <Text
                 numberOfLines={1}
                 style={[
-                  styles.statusPillLabel,
+                  styles.subtitle,
                   {
-                    color: theme.semantic.text.primary,
+                    color: theme.semantic.border.accent,
                     fontFamily: theme.semantic.typography.bodyFamily,
                     fontWeight: theme.semantic.typography.bodyWeight,
                   },
                 ]}>
-                {statusLabel}
+                {subtitle}
               </Text>
-            </View>
-          ) : (
-            <Animated.View style={[styles.statusDot, pulseStyle, { backgroundColor: toneColor }]} />
-          )
-        ) : null}
-
-        {onPressRight ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={rightAccessibilityLabel}
-            onPress={onPressRight}
-            style={({ pressed }) => [
-              styles.iconButton,
-              {
-                backgroundColor: theme.semantic.bg.subtle,
-                borderColor: theme.semantic.border.hairline,
-                opacity: pressed ? 0.72 : 1,
-              },
-            ]}>
-            {rightSymbolName ? (
-              <SymbolView
-                name={rightSymbolName}
-                size={18}
-                tintColor={theme.semantic.text.primary}
-              />
-            ) : (
-              <Text
+            ) : null}
+            {showStatus && statusLabel ? (
+              <View
                 style={[
-                  styles.iconLabel,
+                  styles.statusPill,
                   {
-                    color: theme.semantic.text.primary,
-                    fontFamily: theme.semantic.typography.numberFamily,
-                    fontWeight: theme.semantic.typography.numberWeight,
+                    backgroundColor: theme.semantic.bg.subtle,
+                    borderColor: theme.semantic.border.hairline,
                   },
                 ]}>
-                {rightLabel}
-              </Text>
-            )}
-          </Pressable>
+                <Animated.View
+                  style={[styles.statusDot, pulseStyle, { backgroundColor: toneColor }]}
+                />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.statusPillLabel,
+                    {
+                      color: theme.semantic.border.accent,
+                      fontFamily: theme.semantic.typography.numberFamily,
+                      fontWeight: theme.semantic.typography.numberWeight,
+                    },
+                  ]}>
+                  {statusLabel}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         ) : null}
       </View>
+
+      {onPressRight ? (
+        <IconCircleButton
+          icon={resolvedRightIcon}
+          onPress={onPressRight}
+          accessibilityLabel={rightAccessibilityLabel}
+        />
+      ) : (
+        <View style={styles.edgeSpacer} />
+      )}
     </View>
   );
 }
@@ -203,60 +161,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 20,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 4,
     gap: 10,
-    overflow: 'visible',
+  },
+  edgeSpacer: {
+    width: 44,
+    height: 44,
   },
   titleWrap: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    alignItems: 'center',
+    gap: 1,
   },
   title: {
     fontSize: 20,
     lineHeight: 24,
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
+    textAlign: 'center',
+  },
+  subtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    flexWrap: 'nowrap',
+    maxWidth: '100%',
   },
   subtitle: {
     fontSize: 12,
-    lineHeight: 16,
-  },
-  rightActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    lineHeight: 15,
+    textAlign: 'center',
+    flexShrink: 1,
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
+    gap: 5,
     borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    flexShrink: 0,
   },
   statusDot: {
-    width: 9,
-    height: 9,
+    width: 6,
+    height: 6,
     borderRadius: 999,
   },
   statusPillLabel: {
-    fontSize: 12,
-    lineHeight: 15,
-  },
-  iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconLabel: {
-    fontSize: 16,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 14,
   },
 });

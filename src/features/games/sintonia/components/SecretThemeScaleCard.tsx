@@ -1,9 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text, View } from 'react-native';
 
 import { secretPhaseStyles as styles } from '@/src/features/games/sintonia/styles/secretPhaseStyles';
-import { ELEVATION_STYLES, getGameAccent } from '@/src/theme';
+import { getGameAccent } from '@/src/theme';
 import { ThemeTokens } from '@/src/theme/types';
+import { IconCircleButton } from '@/src/ui/atoms';
 
 type SecretThemeScaleCardProps = {
   theme: ThemeTokens;
@@ -11,6 +13,12 @@ type SecretThemeScaleCardProps = {
   scaleStartLabel: string;
   scaleEndLabel: string;
   roundTheme: string;
+  compact?: boolean;
+  canReroll?: boolean;
+  rerollLabel?: string;
+  onRerollTheme?: () => void;
+  streak?: number;
+  streakLabel?: string;
 };
 
 export function SecretThemeScaleCard({
@@ -19,100 +27,161 @@ export function SecretThemeScaleCard({
   scaleStartLabel,
   scaleEndLabel,
   roundTheme,
+  compact = false,
+  canReroll = false,
+  rerollLabel = 'Trocar tema',
+  onRerollTheme,
+  streak = 0,
+  streakLabel,
 }: SecretThemeScaleCardProps) {
   const accent = getGameAccent('sintonia');
+  const showReroll = Boolean(canReroll && onRerollTheme);
+  const eyebrowColor = theme.semantic.badge.infoText;
 
-  return (
-    <View
-      style={[
-        styles.scaleCard,
-        ELEVATION_STYLES.card,
-        {
-          borderColor: theme.semantic.border.hairline,
-          backgroundColor: theme.semantic.bg.surface,
-        },
-      ]}>
-      <View style={styles.scaleHeaderRow}>
-        <View
-          style={[
-            styles.scaleTitlePill,
-            {
-              backgroundColor: accent.tint,
-              borderColor: theme.semantic.border.hairline,
-            },
-          ]}>
+  if (compact) {
+    return (
+      <View style={styles.compactOpen}>
+        <View style={styles.eyebrowRowCentered}>
           <Text
+            numberOfLines={1}
             style={[
               styles.scaleTitle,
               {
-                color: accent.primary,
-                fontFamily: theme.semantic.typography.bodyFamily,
-                fontWeight: theme.semantic.typography.bodyWeight,
+                color: eyebrowColor,
+                fontFamily: theme.semantic.typography.titleFamily,
+                fontWeight: theme.semantic.typography.titleWeight,
               },
             ]}>
             {scaleTitle}
           </Text>
+          {streak > 0 && streakLabel ? (
+            <View style={styles.streakInline}>
+              <Ionicons name="flame" size={13} color={theme.semantic.badge.warningText} />
+              <Text
+                style={[
+                  styles.streakText,
+                  {
+                    color: theme.semantic.badge.warningText,
+                    fontFamily: theme.semantic.typography.numberFamily,
+                  },
+                ]}>
+                {streak}
+              </Text>
+            </View>
+          ) : null}
         </View>
-      </View>
-
-      <View style={styles.scaleAxisRow}>
         <Text
+          numberOfLines={2}
           style={[
-            styles.scaleEdgeLabel,
+            styles.compactThemeText,
             {
-              color: accent.primary,
+              color: theme.semantic.text.primary,
               fontFamily: theme.semantic.typography.titleFamily,
               fontWeight: theme.semantic.typography.titleWeight,
             },
           ]}>
-          {scaleStartLabel}
+          {roundTheme}
         </Text>
+      </View>
+    );
+  }
 
-        <View style={styles.scaleTrackWrap}>
-          <View style={[styles.scaleTrack, { backgroundColor: theme.semantic.bg.subtle }]}>
-            <LinearGradient
-              colors={[accent.primary, theme.semantic.border.strong, theme.semantic.button.accent.bg]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={styles.scaleTrackGradient}
-            />
-            <View
+  return (
+    <View style={styles.scaleOpen}>
+      <View style={styles.scaleTopRow}>
+        <View style={styles.scaleTitleBlock}>
+          <View style={styles.headerMetaLeft}>
+            <Text
+              numberOfLines={1}
               style={[
-                styles.scaleDotHalo,
+                styles.scaleTitle,
                 {
-                  borderColor: theme.semantic.border.strong,
-                  backgroundColor: theme.semantic.bg.surface,
+                  color: eyebrowColor,
+                  fontFamily: theme.semantic.typography.titleFamily,
+                  fontWeight: theme.semantic.typography.titleWeight,
                 },
               ]}>
-              <View style={[styles.scaleDot, { backgroundColor: accent.primary }]} />
-            </View>
+              {scaleTitle}
+            </Text>
+            {streak > 0 && streakLabel ? (
+              <View style={styles.streakInline}>
+                <Ionicons name="flame" size={13} color={theme.semantic.badge.warningText} />
+                <Text
+                  style={[
+                    styles.streakText,
+                    {
+                      color: theme.semantic.badge.warningText,
+                      fontFamily: theme.semantic.typography.numberFamily,
+                    },
+                  ]}>
+                  {streakLabel}
+                </Text>
+              </View>
+            ) : null}
           </View>
+
+          <Text
+            numberOfLines={2}
+            style={[
+              styles.scaleThemeText,
+              !showReroll && styles.scaleThemeTextCentered,
+              {
+                color: theme.semantic.text.primary,
+                fontFamily: theme.semantic.typography.titleFamily,
+                fontWeight: theme.semantic.typography.titleWeight,
+              },
+            ]}>
+            {roundTheme}
+          </Text>
         </View>
 
-        <Text
-          style={[
-            styles.scaleEdgeLabel,
-            {
-              color: theme.semantic.button.accent.bg,
-              fontFamily: theme.semantic.typography.titleFamily,
-              fontWeight: theme.semantic.typography.titleWeight,
-            },
-          ]}>
-          {scaleEndLabel}
-        </Text>
+        {showReroll && onRerollTheme ? (
+          <IconCircleButton
+            icon="shuffle"
+            iconColor={accent.primary}
+            onPress={onRerollTheme}
+            accessibilityLabel={rerollLabel}
+            size={44}
+            iconSize={19}
+          />
+        ) : null}
       </View>
 
-      <Text
-        style={[
-          styles.scaleThemeText,
-          {
-            color: theme.semantic.text.primary,
-            fontFamily: theme.semantic.typography.titleFamily,
-            fontWeight: theme.semantic.typography.titleWeight,
-          },
-        ]}>
-        {`"${roundTheme}"`}
-      </Text>
+      <View style={styles.scaleAxisBlock}>
+        <LinearGradient
+          colors={['#38BDF8', '#818CF8', '#F472B6']}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={styles.scaleTrack}
+        />
+
+        <View style={styles.scaleLabelsRow}>
+          <Text
+            numberOfLines={2}
+            style={[
+              styles.scaleEdgeLabel,
+              {
+                color: theme.semantic.text.secondary,
+                fontFamily: theme.semantic.typography.bodyFamily,
+              },
+            ]}>
+            {scaleStartLabel}
+          </Text>
+
+          <Text
+            numberOfLines={2}
+            style={[
+              styles.scaleEdgeLabel,
+              styles.scaleEdgeLabelRight,
+              {
+                color: theme.semantic.text.secondary,
+                fontFamily: theme.semantic.typography.bodyFamily,
+              },
+            ]}>
+            {scaleEndLabel}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }

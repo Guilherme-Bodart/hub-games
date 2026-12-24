@@ -3,12 +3,12 @@
     ".read": false,
     ".write": false,
     "rooms": {
+      ".indexOn": ["lobby/lastActivityAt"],
       "$roomCode": {
         ".read": "$roomCode.matches(/^[A-Z0-9]{5}$/) && auth != null && root.child('rooms/' + $roomCode + '/lobby/members/' + auth.uid).exists()",
         ".write": "$roomCode.matches(/^[A-Z0-9]{5}$/) && auth != null && !data.exists() && newData.child('lobby/members/' + auth.uid).exists()",
         "lobby": {
           ".read": "$roomCode.matches(/^[A-Z0-9]{5}$/) && auth != null",
-          ".write": "auth != null && (root.child('rooms/' + $roomCode + '/lobby/members/' + auth.uid).exists() || (!data.child('members/' + auth.uid).exists() && newData.child('members/' + auth.uid).isString() && newData.child('devices/' + newData.child('members/' + auth.uid).val() + '/ownerUid').val() === auth.uid))",
           "members": {
             "$uid": {
               ".write": "auth != null && auth.uid === $uid"
@@ -18,6 +18,18 @@
             "$deviceId": {
               ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid))"
             }
+          },
+          "gameId": {
+            ".write": "auth != null && root.child('rooms/' + $roomCode + '/lobby/members/' + auth.uid).exists()"
+          },
+          "settings": {
+            ".write": "auth != null && root.child('rooms/' + $roomCode + '/lobby/members/' + auth.uid).exists()"
+          },
+          "startAt": {
+            ".write": "auth != null && root.child('rooms/' + $roomCode + '/lobby/members/' + auth.uid).exists()"
+          },
+          "lastActivityAt": {
+            ".write": "auth != null && root.child('rooms/' + $roomCode + '/lobby/members/' + auth.uid).exists()"
           }
         },
         "games": {

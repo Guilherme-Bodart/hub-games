@@ -7,7 +7,6 @@ export {
   GAME_COVER_ASSETS,
   GAME_COVER_ASPECT_RATIOS,
 } from '@/src/features/games/gameCoverAssets';
-export { RoundHeader } from '@/src/features/games/components/RoundHeader';
 export type {
   GameActionAuthorityMode,
   GameActionAuthorityRule,

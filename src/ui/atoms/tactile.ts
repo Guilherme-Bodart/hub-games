@@ -1,39 +1,52 @@
-import { ViewStyle } from 'react-native';
-
 import { ThemeTokens } from '@/src/theme';
 
-export const tactileGlossColors = ['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.02)'] as const;
+export type IconButtonTone = 'neutral' | 'primary' | 'secondary' | 'destructive' | 'ghost';
 
-export const tactileShadowStyle: ViewStyle = {
-  shadowColor: '#000000',
-  shadowOpacity: 0.14,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 6,
+export type ResolvedIconButtonTone = {
+  backgroundColor: string;
+  borderColor: string;
+  iconColor: string;
 };
 
-type IconButtonTone = 'neutral' | 'primary' | 'secondary';
-
-export const resolveIconButtonTone = (theme: ThemeTokens, tone: IconButtonTone) => {
+export const resolveIconButtonTone = (
+  theme: ThemeTokens,
+  tone: IconButtonTone
+): ResolvedIconButtonTone => {
   if (tone === 'primary') {
     return {
-      backgroundColor: 'rgba(255,255,255,0.98)',
-      borderColor: 'rgba(183,191,208,0.9)',
+      backgroundColor: theme.semantic.button.primary.bg,
+      borderColor: 'transparent',
       iconColor: theme.semantic.button.primary.text,
     };
   }
 
   if (tone === 'secondary') {
     return {
-      backgroundColor: 'rgba(255,255,255,0.98)',
-      borderColor: 'rgba(183,191,208,0.9)',
+      backgroundColor: theme.semantic.bg.surface,
+      borderColor: theme.semantic.border.strong,
       iconColor: theme.semantic.button.accent.bg,
     };
   }
 
+  if (tone === 'destructive') {
+    return {
+      backgroundColor: theme.semantic.badge.errorBg,
+      borderColor: 'transparent',
+      iconColor: theme.semantic.badge.errorText,
+    };
+  }
+
+  if (tone === 'ghost') {
+    return {
+      backgroundColor: 'transparent',
+      borderColor: 'transparent',
+      iconColor: theme.semantic.text.primary,
+    };
+  }
+
   return {
-    backgroundColor: 'rgba(255,255,255,0.98)',
-    borderColor: 'rgba(183,191,208,0.9)',
-    iconColor: '#2B2A46',
+    backgroundColor: theme.semantic.bg.surface,
+    borderColor: theme.semantic.border.hairline,
+    iconColor: theme.semantic.text.primary,
   };
 };

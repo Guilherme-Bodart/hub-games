@@ -27,9 +27,9 @@ describe('Lobby Hybrid vs Online-Only settings & game meta', () => {
   it('registers all 5 games in lobbyGameMeta with accurate online sync support', () => {
     expect(getLobbyGameMeta('impostor-neon')?.supportsOnlineSync).toBe(true);
     expect(getLobbyGameMeta('sintonia')?.supportsOnlineSync).toBe(true);
-    expect(doesLobbyGameSupportOnlineSync('draw-pass')).toBe(false);
-    expect(doesLobbyGameSupportOnlineSync('forbidden-word')).toBe(false);
-    expect(doesLobbyGameSupportOnlineSync('red-green-flag')).toBe(false);
+    expect(doesLobbyGameSupportOnlineSync('draw-pass')).toBe(true);
+    expect(doesLobbyGameSupportOnlineSync('forbidden-word')).toBe(true);
+    expect(doesLobbyGameSupportOnlineSync('red-green-flag')).toBe(true);
 
     expect(getLobbyGamePlayerLimits('forbidden-word')).toEqual({ min: 2, max: 12 });
     expect(getLobbyGamePlayerLimits('red-green-flag')).toEqual({ min: 2, max: 10 });

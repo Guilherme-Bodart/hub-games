@@ -3,12 +3,10 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { getGameById } from '@/src/features/catalog';
-import { GamePhaseTransitionOverlay } from '@/src/features/games/GamePhaseTransitionOverlay';
 import { getGamePlugin } from '@/src/features/games';
 import { useLobbySessionStore } from '@/src/features/lobby';
 import { useI18n } from '@/src/i18n';
 import { useTheme } from '@/src/theme';
-import { useReducedMotion } from '@/src/ui/motion';
 import { Button, Card, Screen } from '@/src/ui/atoms';
 
 const normalizeParam = (value: string | string[] | undefined): string | undefined =>
@@ -21,8 +19,7 @@ export default function GameRuntimeRoute() {
   const { gameId } = useLocalSearchParams<{ gameId?: string | string[] }>();
   const lobby = useLobbySessionStore((state) => state.lobby);
   const sessionRestoreStatus = useLobbySessionStore((state) => state.sessionRestoreStatus);
-  const reduceMotion = useReducedMotion();
-  const [shellPhaseLabel, setShellPhaseLabel] = useState<string | null>(null);
+  const [, setShellPhaseLabel] = useState<string | null>(null);
 
   const routeGameId = normalizeParam(gameId);
   const selectedGameId = lobby?.gameId ?? routeGameId;
@@ -80,10 +77,15 @@ export default function GameRuntimeRoute() {
       <Stack.Screen options={{ title: plugin.manifest.title[locale] }} />
       <GameScreen
         lobby={lobby}
-        onExitLobby={() => router.replace('/lobby')}
+        onExitLobby={() => {
+          if (router.canGoBack()) {
+            router.back();
+            return;
+          }
+          router.replace('/lobby');
+        }}
         setShellPhase={setShellPhaseLabel}
       />
-      {!reduceMotion ? <GamePhaseTransitionOverlay phaseLabel={shellPhaseLabel} /> : null}
     </View>
   );
 }

@@ -44,6 +44,7 @@ exports.cleanupInactiveRooms = onSchedule(
       const snapshot = await db
         .ref('rooms')
         .orderByChild('lobby/lastActivityAt')
+        .startAt(1)
         .endAt(cutoff)
         .limitToFirst(BATCH_SIZE)
         .get();

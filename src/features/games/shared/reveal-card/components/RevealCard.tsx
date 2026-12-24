@@ -1,41 +1,75 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo, useRef } from 'react';
-import { PanResponder, View } from 'react-native';
+import { PanResponder, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { RevealCardBackFace } from '@/src/features/games/shared/reveal-card/components/RevealCardBackFace';
-import { RevealCardChargeFrame } from '@/src/features/games/shared/reveal-card/components/RevealCardChargeFrame';
 import { RevealCardFrontFace } from '@/src/features/games/shared/reveal-card/components/RevealCardFrontFace';
+import { RevealCardOrnamentLayer } from '@/src/features/games/shared/reveal-card/components/RevealCardOrnamentLayer';
 import { useRevealCardAnimation } from '@/src/features/games/shared/reveal-card/hooks/useRevealCardAnimation';
 import { revealCardStyles as styles } from '@/src/features/games/shared/reveal-card/styles/revealCardStyles';
-import { RevealCardProps } from '@/src/features/games/shared/reveal-card/types/revealCard.types';
+import {
+  REVEAL_CARD_DEFAULT_HOLD_MS,
+  RevealCardProps,
+} from '@/src/features/games/shared/reveal-card/types/revealCard.types';
 import { buildRevealCardVisualTokens } from '@/src/features/games/shared/reveal-card/utils/revealCardPalette';
 import { ELEVATION_STYLES } from '@/src/theme';
+
+const HOLO_SHEEN_COLORS = [
+  'rgba(255,255,255,0.6)',
+  'rgba(56,189,248,0.18)',
+  'rgba(244,114,182,0.16)',
+  'rgba(245,158,11,0.14)',
+  'rgba(255,255,255,0.45)',
+] as const;
 
 export function RevealCard({
   accessibilityLabel,
   content,
   copy,
+  holdDurationMs = REVEAL_CARD_DEFAULT_HOLD_MS,
   isLocalReady,
   isRevealed,
+  maxHeight,
   onInteractionChange,
   onPressIn,
   onPressOut,
   player,
   theme,
 }: RevealCardProps) {
-  const visuals = buildRevealCardVisualTokens(theme, content.mode, { isRevealed });
+  const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
+  const stageHeight = Math.max(
+    304,
+    Math.min(maxHeight ?? 432, Math.round(viewportHeight * 0.5))
+  );
+  const stageWidth = Math.min(
+    Math.round(viewportWidth * 0.84),
+    Math.round(stageHeight * 0.72),
+    322
+  );
+  const isCompact = stageHeight < 330;
+
+  const visuals = buildRevealCardVisualTokens(theme, content.mode, {
+    isRevealed,
+    accentColor: content.accentColor,
+  });
+
   const {
     backFaceStyle,
-    backGlowStyle,
     chargeGlowStyle,
     chargeProgress,
     foilStyle,
     frontFaceStyle,
+    isPressing,
     setPressingState,
     shellStyle,
     updateTiltFromDelta,
-  } = useRevealCardAnimation({ isLocalReady, isRevealed, mode: content.mode });
+  } = useRevealCardAnimation({
+    holdDurationMs,
+    isLocalReady,
+    isRevealed,
+    mode: content.mode,
+  });
 
   const isDisabled = !player || isLocalReady;
   const callbacksRef = useRef({
@@ -92,29 +126,37 @@ export function RevealCard({
       style={styles.touchRoot}
       {...panResponder.panHandlers}>
       <Animated.View
-        pointerEvents="none"
         style={[
-          styles.cardBackGlow,
-          backGlowStyle,
-          { backgroundColor: visuals.chargeShadowColor },
-        ]}
-      />
-
-      <Animated.View style={[styles.cardStage, shellStyle]}>
+          styles.cardStage,
+          ELEVATION_STYLES.hero,
+          { width: stageWidth, height: stageHeight, backgroundColor: '#EFF4FF' },
+          shellStyle,
+        ]}>
         <Animated.View
           style={[
             styles.cardFaceShell,
-            ELEVATION_STYLES.hero,
             frontFaceStyle,
             {
-              backgroundColor: '#FFFFFF',
+              backgroundColor: '#EFF4FF',
               borderColor: visuals.shellBorderColor,
             },
           ]}>
-          <View
+          <LinearGradient
+            colors={visuals.shellToneColors}
+            end={{ x: 1, y: 1 }}
             pointerEvents="none"
-            style={[styles.cardInset, { backgroundColor: '#F8FAFF' }]}
+            start={{ x: 0, y: 0 }}
+            style={styles.cardToneBackground}
           />
+          {!visuals.paperEffect.enabled ? (
+            <LinearGradient
+              colors={HOLO_SHEEN_COLORS}
+              end={{ x: 1, y: 1 }}
+              pointerEvents="none"
+              start={{ x: 0, y: 0 }}
+              style={styles.cardToneBackground}
+            />
+          ) : null}
           <Animated.View
             pointerEvents="none"
             style={[
@@ -123,15 +165,16 @@ export function RevealCard({
               { borderColor: visuals.chargeBorderColor },
             ]}
           />
-          <View
-            pointerEvents="none"
-            style={[styles.cardFrameOuter, { borderColor: visuals.shellFrameOuterColor }]}
+          <RevealCardOrnamentLayer
+            color={visuals.revealHeaderTintColor}
+            intensity="subtle"
+            showCompass={false}
           />
-          <RevealCardChargeFrame chargeProgress={chargeProgress} visuals={visuals} />
           <RevealCardFrontFace
             chargeProgress={chargeProgress}
             copy={copy}
-            frontFaceStyle={styles.faceInnerReset}
+            isCompact={isCompact}
+            isPressing={isPressing}
             player={player}
             theme={theme}
             visuals={visuals}
@@ -142,7 +185,6 @@ export function RevealCard({
         <Animated.View
           style={[
             styles.cardFaceShell,
-            ELEVATION_STYLES.hero,
             backFaceStyle,
             {
               backgroundColor: visuals.shellBackgroundColor,
@@ -156,14 +198,15 @@ export function RevealCard({
             start={{ x: 0, y: 0 }}
             style={styles.cardToneBackground}
           />
-          <View
-            pointerEvents="none"
-            style={[styles.cardFrameOuter, { borderColor: visuals.shellFrameOuterColor }]}
-          />
-          <View
-            pointerEvents="none"
-            style={[styles.cardFrameInner, { borderColor: visuals.shellFrameInnerColor }]}
-          />
+          {!visuals.paperEffect.enabled ? (
+            <LinearGradient
+              colors={HOLO_SHEEN_COLORS}
+              end={{ x: 1, y: 1 }}
+              pointerEvents="none"
+              start={{ x: 0, y: 0 }}
+              style={styles.cardToneBackground}
+            />
+          ) : null}
           <Animated.View pointerEvents="none" style={[styles.foilBandWrap, foilStyle]}>
             <LinearGradient
               colors={visuals.foilColors}
@@ -172,10 +215,15 @@ export function RevealCard({
               style={styles.foilBand}
             />
           </Animated.View>
+          <RevealCardOrnamentLayer
+            color={visuals.revealHeaderTintColor}
+            intensity="luminous"
+            showCompass={content.mode !== 'number'}
+          />
           <RevealCardBackFace
-            backFaceStyle={styles.faceInnerReset}
             content={content}
             copy={copy}
+            isCompact={isCompact}
             player={player}
             theme={theme}
             visuals={visuals}

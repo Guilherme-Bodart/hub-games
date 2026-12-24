@@ -33,11 +33,18 @@ export function LobbyLeaveConfirmModal({
       </Text>
       <View style={styles.actionsRow}>
         <Button
+          label={t('common.cancel')}
+          onPress={onClose}
+          variant="secondary"
+          size="md"
+          style={styles.actionButton}
+        />
+        <Button
           label={t('common.leave')}
           onPress={onConfirmLeave}
           variant="destructive"
           size="md"
-          style={styles.leaveButton}
+          style={styles.actionButton}
         />
       </View>
     </Modal>
@@ -48,14 +55,13 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 15,
     lineHeight: 22,
-    marginTop: 4,
-    marginBottom: 10,
+    marginBottom: 4,
   },
   actionsRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    gap: 12,
   },
-  leaveButton: {
-    minWidth: 120,
+  actionButton: {
+    flex: 1,
   },
 });

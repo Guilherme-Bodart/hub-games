@@ -1,7 +1,9 @@
-﻿import { Text, View } from 'react-native';
+﻿import { Ionicons } from '@expo/vector-icons';
+import { Pressable, Text, View } from 'react-native';
 
+import { LobbyRoomCodeBar } from '@/src/features/lobby/components/LobbyRoomCodeBar';
 import { styles } from '@/src/features/lobby/styles/lobbyStyles';
-import { ELEVATION_STYLES, type GameAccentPalette, useTheme } from '@/src/theme';
+import { type GameAccentPalette, useTheme } from '@/src/theme';
 import { Badge, IconCircleButton } from '@/src/ui/atoms';
 
 type LobbyHeaderPanelProps = {
@@ -31,6 +33,9 @@ type LobbyHeaderPanelProps = {
   impostorLobbyBadgeLabel: string;
   impostorContentModeLabel: string | null;
   clueTimerBadgeLabel: string | null;
+  canSwitchGame?: boolean;
+  switchGameLabel?: string;
+  onOpenGamePicker?: () => void;
 };
 
 export function LobbyHeaderPanel({
@@ -60,35 +65,79 @@ export function LobbyHeaderPanel({
   impostorLobbyBadgeLabel,
   impostorContentModeLabel,
   clueTimerBadgeLabel,
+  canSwitchGame = false,
+  switchGameLabel,
+  onOpenGamePicker,
 }: LobbyHeaderPanelProps) {
   const { theme } = useTheme();
-  const displayCode = isRoomCodeHidden ? '•'.repeat(Math.max(4, roomCode.length)) : roomCode;
   const allReady = totalPlayers > 0 && readyCount === totalPlayers;
+  const readyBadgeBg = allReady ? theme.semantic.badge.successBg : theme.semantic.badge.infoBg;
+  const readyBadgeText = allReady
+    ? theme.semantic.badge.successText
+    : theme.semantic.badge.infoText;
+  const hasExtraBadges =
+    !allowLocalPlayers ||
+    isImpostorLobby ||
+    Boolean(impostorContentModeLabel) ||
+    Boolean(clueTimerBadgeLabel);
 
   return (
     <View style={styles.headerRoot}>
       <View style={styles.topBarRow}>
         <IconCircleButton
-          icon="chevron-back"
+          icon="arrow-back"
           accessibilityLabel={backLabel}
           onPress={onPressBack}
         />
 
-        <View style={styles.titleWrap}>
-          <View style={[styles.titleAccentDot, { backgroundColor: gameAccent.primary }]} />
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.sessionTitle,
+        {canSwitchGame && onOpenGamePicker ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={switchGameLabel ?? lobbyTitle}
+            onPress={onOpenGamePicker}
+            style={({ pressed }) => [
+              styles.titleSwitchOpen,
               {
-                color: theme.semantic.text.primary,
-                fontFamily: theme.semantic.typography.titleFamily,
-                fontWeight: theme.semantic.typography.titleWeight,
+                opacity: pressed ? 0.72 : 1,
+                transform: [{ scale: pressed ? 0.97 : 1 }],
               },
             ]}>
-            {lobbyTitle}
-          </Text>
-        </View>
+            <View style={styles.titleRow}>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.sessionTitle,
+                  {
+                    color: theme.semantic.text.primary,
+                    fontFamily: theme.semantic.typography.titleFamily,
+                    fontWeight: theme.semantic.typography.titleWeight,
+                  },
+                ]}>
+                {lobbyTitle}
+              </Text>
+              <View style={[styles.titleChevronCircle, { backgroundColor: gameAccent.tint }]}>
+                <Ionicons name="chevron-down" size={14} color={gameAccent.primary} />
+              </View>
+            </View>
+            <View style={[styles.titleAccentBar, { backgroundColor: gameAccent.primary }]} />
+          </Pressable>
+        ) : (
+          <View style={styles.titleSwitchOpen}>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.sessionTitle,
+                {
+                  color: theme.semantic.text.primary,
+                  fontFamily: theme.semantic.typography.titleFamily,
+                  fontWeight: theme.semantic.typography.titleWeight,
+                },
+              ]}>
+              {lobbyTitle}
+            </Text>
+            <View style={[styles.titleAccentBar, { backgroundColor: gameAccent.primary }]} />
+          </View>
+        )}
 
         <IconCircleButton
           icon="settings-outline"
@@ -97,111 +146,43 @@ export function LobbyHeaderPanel({
         />
       </View>
 
-      <View
-        style={[
-          styles.headerMetaCard,
-          ELEVATION_STYLES.card,
-          {
-            backgroundColor: theme.semantic.bg.surface,
-            borderColor: theme.semantic.border.hairline,
-          },
-        ]}>
-        {isRemoteLobby ? (
-          <>
-            <View style={styles.roomCodeRow}>
-              <View
-                style={[
-                  styles.roomCodePill,
-                  {
-                    backgroundColor: theme.semantic.bg.subtle,
-                    borderColor: theme.semantic.border.hairline,
-                  },
-                ]}>
-                <Text
-                  style={[
-                    styles.roomCodeLabel,
-                    {
-                      color: theme.semantic.text.muted,
-                      fontFamily: theme.semantic.typography.bodyFamily,
-                      fontWeight: theme.semantic.typography.bodyWeight,
-                    },
-                  ]}>
-                  {roomCodeLabel}
-                </Text>
-                <Text
-                  style={[
-                    styles.roomCodeValue,
-                    {
-                      color: theme.semantic.text.primary,
-                      fontFamily: isRoomCodeHidden
-                        ? theme.semantic.typography.bodyFamily
-                        : theme.semantic.typography.numberFamily,
-                      fontWeight: isRoomCodeHidden
-                        ? theme.semantic.typography.bodyWeight
-                        : theme.semantic.typography.numberWeight,
-                    },
-                  ]}>
-                  {displayCode}
-                </Text>
-              </View>
-
-              <View style={styles.roomCodeButtons}>
-                <IconCircleButton
-                  icon={copied ? 'checkmark-outline' : 'copy-outline'}
-                  accessibilityLabel={copyCodeLabel}
-                  onPress={onCopyRoomCode}
-                  tone={copied ? 'primary' : 'neutral'}
-                />
-                <IconCircleButton
-                  icon={isRoomCodeHidden ? 'eye-off-outline' : 'eye-outline'}
-                  accessibilityLabel={isRoomCodeHidden ? showRoomCodeLabel : hideRoomCodeLabel}
-                  onPress={onToggleRoomCodeHidden}
-                />
-              </View>
-            </View>
-
-            {copied ? (
-              <Text
-                style={[
-                  styles.copiedText,
-                  {
-                    color: theme.semantic.status.success,
-                    fontFamily: theme.semantic.typography.bodyFamily,
-                    fontWeight: theme.semantic.typography.bodyWeight,
-                  },
-                ]}>
-                {codeCopiedLabel}
-              </Text>
-            ) : null}
-          </>
-        ) : null}
-
-        <View style={styles.headerBadges}>
-          {allReady ? (
-            <Badge label={`${readyCount}/${totalPlayers} ${readyLabel}`} variant="success" />
-          ) : (
-            <View
+      {isRemoteLobby ? (
+        <LobbyRoomCodeBar
+          gameAccent={gameAccent}
+          roomCode={roomCode}
+          roomCodeLabel={roomCodeLabel}
+          isRoomCodeHidden={isRoomCodeHidden}
+          onCopyRoomCode={onCopyRoomCode}
+          onToggleRoomCodeHidden={onToggleRoomCodeHidden}
+          copied={copied}
+          copyCodeLabel={copyCodeLabel}
+          showRoomCodeLabel={showRoomCodeLabel}
+          hideRoomCodeLabel={hideRoomCodeLabel}
+          codeCopiedLabel={codeCopiedLabel}
+          readyCount={readyCount}
+          totalPlayers={totalPlayers}
+          readyLabel={readyLabel}
+        />
+      ) : (
+        <View style={styles.localMetaRow}>
+          <View style={[styles.readyInlinePill, { backgroundColor: readyBadgeBg }]}>
+            <Text
+              numberOfLines={1}
               style={[
-                styles.accentPill,
+                styles.readyInlineText,
                 {
-                  backgroundColor: gameAccent.tint,
-                  borderColor: theme.semantic.border.hairline,
+                  color: readyBadgeText,
+                  fontFamily: theme.semantic.typography.numberFamily,
                 },
               ]}>
-              <Text
-                style={[
-                  styles.accentPillText,
-                  {
-                    color: gameAccent.primary,
-                    fontFamily: theme.semantic.typography.bodyFamily,
-                    fontWeight: theme.semantic.typography.bodyWeight,
-                  },
-                ]}>
-                {`${readyCount}/${totalPlayers} ${readyLabel}`}
-              </Text>
-            </View>
-          )}
+              {`${readyCount}/${totalPlayers} ${readyLabel.toLowerCase()}`}
+            </Text>
+          </View>
+        </View>
+      )}
 
+      {hasExtraBadges ? (
+        <View style={styles.headerBadges}>
           {!allowLocalPlayers ? <Badge label={onlineOnlyBadgeLabel} variant="info" /> : null}
           {isImpostorLobby ? <Badge label={impostorLobbyBadgeLabel} variant="error" /> : null}
           {impostorContentModeLabel ? (
@@ -209,7 +190,7 @@ export function LobbyHeaderPanel({
           ) : null}
           {clueTimerBadgeLabel ? <Badge label={clueTimerBadgeLabel} variant="neutral" /> : null}
         </View>
-      </View>
+      ) : null}
     </View>
   );
 }

@@ -107,26 +107,16 @@ export function LobbyPlayersSection({
             />
           </Animated.View>
         ))}
-
-        {showAddCard ? (
-          <Animated.View
-            style={[
-              styles.playerCell,
-              {
-                width: playerCellWidth,
-                marginRight: (visiblePlayers.length + 1) % playerColumns === 0 ? 0 : playerGap,
-                marginBottom: playerGap,
-              },
-            ]}>
-            <LobbyAddPlayerCard
-              label={panelCopy.addPlayerLabel}
-              gameAccent={gameAccent}
-              onPress={onRequestAddPlayer}
-              accessibilityLabel={t('lobby.addPlayerA11y')}
-            />
-          </Animated.View>
-        ) : null}
       </View>
+
+      {showAddCard ? (
+        <LobbyAddPlayerCard
+          label={panelCopy.addPlayerLabel}
+          gameAccent={gameAccent}
+          onPress={onRequestAddPlayer}
+          accessibilityLabel={t('lobby.addPlayerA11y')}
+        />
+      ) : null}
 
       {!visiblePlayers.length ? (
         <View

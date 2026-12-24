@@ -1,4 +1,7 @@
-import { buildRevealCardVisualTokens } from '@/src/features/games/shared/reveal-card';
+import {
+  REVEAL_CARD_DEFAULT_HOLD_MS,
+  buildRevealCardVisualTokens,
+} from '@/src/features/games/shared/reveal-card';
 import { getGameAccent, getTheme } from '@/src/theme';
 
 describe('buildRevealCardVisualTokens', () => {
@@ -33,5 +36,22 @@ describe('buildRevealCardVisualTokens', () => {
     expect(hiddenTokens.accentColor).toBe(theme.semantic.button.primary.bg);
     expect(hiddenTokens.revealTextColor).toBe(theme.semantic.text.primary);
     expect(hiddenTokens.paperEffect.enabled).toBe(false);
+  });
+
+  it('supports custom accentColor overrides for prompt and revealed cards', () => {
+    const customAccent = '#10B981';
+    const promptTokens = buildRevealCardVisualTokens(theme, 'prompt', {
+      accentColor: customAccent,
+    });
+    const hiddenImpostorTokens = buildRevealCardVisualTokens(theme, 'impostor', {
+      isRevealed: false,
+      accentColor: customAccent,
+    });
+
+    expect(promptTokens.accentColor).toBe(customAccent);
+    expect(promptTokens.holdProgressFillColor).toBe(customAccent);
+    expect(promptTokens.foilColors).toHaveLength(4);
+    expect(hiddenImpostorTokens.accentColor).toBe(theme.semantic.button.primary.bg);
+    expect(REVEAL_CARD_DEFAULT_HOLD_MS).toBeGreaterThanOrEqual(500);
   });
 });

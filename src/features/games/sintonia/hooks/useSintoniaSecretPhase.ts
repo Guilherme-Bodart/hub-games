@@ -1,14 +1,12 @@
-import * as Haptics from 'expo-haptics';
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { REVEAL_CARD_DEFAULT_HOLD_MS } from '@/src/features/games/shared/reveal-card';
 import { SintoniaPhase, SintoniaPlayer, SintoniaRound } from '@/src/features/games/sintonia/types';
 import {
   setRemoteSintoniaDeviceReady,
   setRemoteSintoniaPhase,
 } from '@/src/features/games/sintonia/realtime';
 import { triggerGameFeedback } from '@/src/ui/feedback';
-
-const HOLD_TO_REVEAL_MS = 750;
 
 type UseSintoniaSecretPhaseParams = {
   round: SintoniaRound | null;
@@ -119,11 +117,9 @@ export function useSintoniaSecretPhase({
         ...current,
         [targetPlayerId]: true,
       }));
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      triggerGameFeedback('reveal', { haptics: false });
       revealHoldTimerRef.current = null;
-    }, HOLD_TO_REVEAL_MS);
-
-    void Haptics.selectionAsync();
+    }, REVEAL_CARD_DEFAULT_HOLD_MS);
   }, [
     clearRevealHoldTimer,
     currentSecretPlayer,

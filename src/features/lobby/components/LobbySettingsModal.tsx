@@ -1,10 +1,10 @@
-﻿import { Pressable, ScrollView, Text, View } from 'react-native';
+﻿import { ScrollView, Text, View } from 'react-native';
 
 import { LobbyImpostorSettingsSection } from '@/src/features/lobby/components/LobbyImpostorSettingsSection';
 import type { LobbyPanelCopy } from '@/src/features/lobby/lobby.types';
 import { styles } from '@/src/features/lobby/styles/lobbyStyles';
 import { type GameAccentPalette, useTheme } from '@/src/theme';
-import { Badge, Modal } from '@/src/ui/atoms';
+import { Badge, Modal, SegmentedPillControl } from '@/src/ui/atoms';
 
 type LobbySettingsModalProps = {
   visible: boolean;
@@ -75,7 +75,7 @@ export function LobbySettingsModal({
       <ScrollView
         style={styles.settingsScroll}
         contentContainerStyle={styles.settingsScrollContent}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator>
         {!isSettingsEditable ? (
           <Text
             style={[
@@ -94,61 +94,26 @@ export function LobbySettingsModal({
           <Text style={labelStyle}>{panelCopy.roomMode}</Text>
           {supportsOnlineSync ? (
             <>
-              <View style={styles.settingsToggleStack}>
-                {(
-                  [
-                    {
-                      allow: true,
-                      label: panelCopy.hybridMode,
-                      selected: allowLocalPlayers,
-                      disabled: !isSettingsEditable,
-                    },
-                    {
-                      allow: false,
-                      label: panelCopy.onlineOnlyMode,
-                      selected: !allowLocalPlayers,
-                      disabled: isOnlineOnlyDisabled,
-                    },
-                  ] as const
-                ).map((option) => (
-                  <Pressable
-                    key={option.allow ? 'hybrid' : 'online-only'}
-                    accessibilityRole="button"
-                    accessibilityLabel={option.label}
-                    accessibilityState={{
-                      disabled: option.disabled,
-                      selected: option.selected,
-                    }}
-                    disabled={option.disabled}
-                    onPress={() => onSetAllowLocalPlayers(option.allow)}
-                    style={[
-                      styles.settingsToggleFull,
-                      {
-                        borderColor: option.selected
-                          ? gameAccent.primary
-                          : theme.semantic.border.hairline,
-                        backgroundColor: option.selected
-                          ? gameAccent.primary
-                          : theme.semantic.bg.subtle,
-                        opacity: option.disabled ? 0.4 : 1,
-                      },
-                    ]}>
-                    <Text
-                      style={[
-                        styles.settingsToggleText,
-                        {
-                          color: option.selected
-                            ? gameAccent.textOnPrimary
-                            : theme.semantic.text.primary,
-                          fontFamily: theme.semantic.typography.titleFamily,
-                          fontWeight: theme.semantic.typography.titleWeight,
-                        },
-                      ]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
+              <SegmentedPillControl
+                layout="stack"
+                accentColor={gameAccent.primary}
+                accentTextColor={gameAccent.textOnPrimary}
+                options={[
+                  {
+                    key: 'hybrid',
+                    label: panelCopy.hybridMode,
+                    selected: allowLocalPlayers,
+                    disabled: !isSettingsEditable,
+                  },
+                  {
+                    key: 'online-only',
+                    label: panelCopy.onlineOnlyMode,
+                    selected: !allowLocalPlayers,
+                    disabled: isOnlineOnlyDisabled,
+                  },
+                ]}
+                onSelect={(key) => onSetAllowLocalPlayers(key === 'hybrid')}
+              />
 
               {isOnlineOnlyBlocked ? (
                 <Text
@@ -175,44 +140,27 @@ export function LobbySettingsModal({
 
         <View style={styles.settingsSection}>
           <Text style={labelStyle}>{panelCopy.controlMode}</Text>
-          <View style={styles.settingsToggleRow}>
-            {(['host-only', 'collaborative'] as const).map((mode) => {
-              const isActive = actionAuthorityMode === mode;
-              const modeLabel = mode === 'host-only' ? panelCopy.hostOnly : panelCopy.collaborative;
-              return (
-                <Pressable
-                  key={mode}
-                  accessibilityRole="button"
-                  accessibilityLabel={modeLabel}
-                  accessibilityState={{
-                    disabled: !isSettingsEditable,
-                    selected: isActive,
-                  }}
-                  disabled={!isSettingsEditable}
-                  onPress={() => onSetActionAuthorityMode(mode)}
-                  style={[
-                    styles.settingsToggle,
-                    {
-                      borderColor: isActive ? gameAccent.primary : theme.semantic.border.hairline,
-                      backgroundColor: isActive ? gameAccent.primary : theme.semantic.bg.subtle,
-                      opacity: isSettingsEditable ? 1 : 0.4,
-                    },
-                  ]}>
-                  <Text
-                    style={[
-                      styles.settingsToggleText,
-                      {
-                        color: isActive ? gameAccent.textOnPrimary : theme.semantic.text.primary,
-                        fontFamily: theme.semantic.typography.titleFamily,
-                        fontWeight: theme.semantic.typography.titleWeight,
-                      },
-                    ]}>
-                    {modeLabel}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <SegmentedPillControl
+            accentColor={gameAccent.primary}
+            accentTextColor={gameAccent.textOnPrimary}
+            options={[
+              {
+                key: 'host-only',
+                label: panelCopy.hostOnly,
+                selected: actionAuthorityMode === 'host-only',
+                disabled: !isSettingsEditable,
+              },
+              {
+                key: 'collaborative',
+                label: panelCopy.collaborative,
+                selected: actionAuthorityMode === 'collaborative',
+                disabled: !isSettingsEditable,
+              },
+            ]}
+            onSelect={(key) =>
+              onSetActionAuthorityMode(key === 'host-only' ? 'host-only' : 'collaborative')
+            }
+          />
         </View>
 
         {isImpostorLobby ? (

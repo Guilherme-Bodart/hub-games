@@ -14,7 +14,7 @@ export const forbiddenWordPlugin: GamePlugin = {
       en: 'Make your group guess the word in 45s without saying any of the 4 forbidden words!',
     },
     players: { min: 2, max: 12 },
-    mode: 'local',
+    mode: 'both',
     status: 'ready',
     requiresVoice: true,
   },

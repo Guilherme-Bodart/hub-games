@@ -17,13 +17,13 @@ export const sintoniaGamePlugin: GamePlugin = {
       pt: 'Acerte o número escondido no embalo da galera.',
       en: 'Match the hidden number with your squad vibe.',
     },
-    players: { min: 2, max: 10 },
+    players: { min: 2, max: 100 },
     mode: 'both',
     status: 'ready',
     requiresVoice: true,
     actionAuthorityRules: {
       ordering: {
-        defaultMode: 'host-only',
+        defaultMode: 'collaborative',
         allowHostOverride: true,
       },
       revealing: {

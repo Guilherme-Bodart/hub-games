@@ -1,11 +1,14 @@
+import { getSintoniaThemes } from '@/src/features/games/sintonia/categories';
 import {
   createPlayersMap,
   createSintoniaRound,
   drawUniqueNumbers,
   evaluateOrdering,
+  pickSintoniaTheme,
+  swapPlayerIds,
 } from '@/src/features/games/sintonia/logic';
-import { HybridLobbyState } from '@/src/features/lobby';
 import { SintoniaPlayer } from '@/src/features/games/sintonia/types';
+import { HybridLobbyState } from '@/src/features/lobby';
 
 const createSequenceRandom = (sequence: number[]): (() => number) => {
   let index = 0;
@@ -22,7 +25,7 @@ const buildLobby = (mode: 'local' | 'remote'): HybridLobbyState => ({
   gameId: 'sintonia',
   mode,
   gameSettings: {
-    'sessionActionAuthorityMode': 'host-only',
+    sessionActionAuthorityMode: 'host-only',
   },
   selectedDeviceId: 'device-local',
   startAt: null,
@@ -175,5 +178,26 @@ describe('Sintonia logic', () => {
       isSuccess: false,
       firstFailureIndex: 2,
     });
+  });
+
+  it('swaps two player ids cleanly without mutating the original array', () => {
+    const original = ['a', 'b', 'c'];
+    const swapped = swapPlayerIds(original, 0, 2);
+
+    expect(swapped).toEqual(['c', 'b', 'a']);
+    expect(original).toEqual(['a', 'b', 'c']);
+    expect(swapPlayerIds(original, 1, 1)).toBe(original);
+    expect(swapPlayerIds(original, -1, 1)).toBe(original);
+  });
+
+  it('avoids excluded themes and falls back safely when all themes are exhausted', () => {
+    const allPrompts = getSintoniaThemes('pt').map((theme) => theme.prompt);
+    const excludeAllButLast = allPrompts.slice(0, -1);
+    const lastTheme = pickSintoniaTheme('pt', excludeAllButLast, () => 0);
+
+    expect(lastTheme.prompt).toBe(allPrompts[allPrompts.length - 1]);
+
+    const fallbackTheme = pickSintoniaTheme('pt', allPrompts, () => 0);
+    expect(fallbackTheme.prompt).toBe(allPrompts[0]);
   });
 });

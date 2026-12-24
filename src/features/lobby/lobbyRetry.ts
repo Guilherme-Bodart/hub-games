@@ -134,5 +134,5 @@ export const waitWithPolling = async (
     await sleep(intervalMs);
   }
 
-  throw new Error(options.timeoutMessage);
+  throw createTimeoutError(options.timeoutMessage);
 };

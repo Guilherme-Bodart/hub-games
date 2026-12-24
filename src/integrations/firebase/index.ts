@@ -1,6 +1,5 @@
 export {
   ensureFirebaseAnonymousAuth,
-  getFirebaseAuthUid,
   getFirebaseServices,
   subscribeFirebaseConnection,
   type FirebaseConnectionState,

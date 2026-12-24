@@ -14,7 +14,7 @@ export const drawPassPlugin: GamePlugin = {
       en: 'Visual broken telephone: draw, pass the phone, and watch the prompt go off the rails.',
     },
     players: { min: 2, max: 12 },
-    mode: 'local',
+    mode: 'both',
     status: 'ready',
     requiresVoice: false,
   },

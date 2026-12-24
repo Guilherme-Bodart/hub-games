@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "hub-games",
+    "name": "Hub Games",
     "slug": "hub-games",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "hubgames",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
@@ -19,7 +19,6 @@
     },
     "plugins": [
       "expo-router",
-      "expo-web-browser",
       "expo-font"
     ],
     "experiments": {

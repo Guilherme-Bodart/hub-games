@@ -7,7 +7,11 @@ export const mapRealtimeMessage = (message: string, fallbackMessage: string): st
 
   const lowered = normalized.toLowerCase();
 
-  if (lowered.includes('permission denied') || lowered.includes('sem permiss') || lowered.includes('rules')) {
+  if (
+    lowered.includes('permission denied') ||
+    lowered.includes('sem permiss') ||
+    lowered.includes('rules')
+  ) {
     return 'Sem permissão para concluir essa ação nesta sala.';
   }
 
@@ -36,5 +40,19 @@ export const mapRealtimeMessage = (message: string, fallbackMessage: string): st
   return normalized;
 };
 
-export const resolveRealtimeMessage = (error: unknown, fallbackMessage: string): string =>
-  mapRealtimeMessage(error instanceof Error && error.message ? error.message : fallbackMessage, fallbackMessage);
+const extractErrorCode = (error: unknown): string => {
+  if (typeof error === 'object' && error && 'code' in error) {
+    return String((error as { code?: string }).code || '').toLowerCase();
+  }
+  return '';
+};
+
+export const resolveRealtimeMessage = (error: unknown, fallbackMessage: string): string => {
+  const code = extractErrorCode(error);
+  if (code.includes('timeout')) {
+    return 'Conexão instável. Tente novamente em alguns segundos.';
+  }
+
+  const message = error instanceof Error && error.message ? error.message : fallbackMessage;
+  return mapRealtimeMessage(message, fallbackMessage);
+};

@@ -1,4 +1,4 @@
-export { buildInitialHybridLobby, hybridLobbyJsonExample } from '@/src/features/lobby/mockState';
+export { buildInitialHybridLobby } from '@/src/features/lobby/mockState';
 export {
   LOBBY_SETTINGS_KEYS,
   getDefaultLobbyGameSettings,

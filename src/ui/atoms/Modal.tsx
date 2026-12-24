@@ -1,17 +1,17 @@
 import { PropsWithChildren } from 'react';
 import {
   Modal as RNModal,
-  Pressable,
   StyleProp,
   StyleSheet,
   Text,
   View,
   ViewStyle,
 } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/src/i18n';
 import { ELEVATION_STYLES, useTheme } from '@/src/theme';
+import { IconCircleButton } from '@/src/ui/atoms/IconCircleButton';
 
 type ModalProps = PropsWithChildren<{
   visible: boolean;
@@ -35,7 +35,9 @@ export function Modal({
 }: ModalProps) {
   const { theme } = useTheme();
   const { t } = useI18n();
+  const insets = useSafeAreaInsets();
   const isFullscreen = variant === 'fullscreen';
+  const spacing = theme.semantic.layout.spacing;
 
   return (
     <RNModal animationType="fade" transparent visible={visible} onRequestClose={onClose}>
@@ -44,7 +46,9 @@ export function Modal({
           styles.overlay,
           {
             backgroundColor: theme.semantic.bg.scrim,
-            padding: isFullscreen ? 0 : theme.semantic.layout.spacing.md,
+            paddingHorizontal: isFullscreen ? 0 : spacing.md,
+            paddingTop: isFullscreen ? 0 : Math.max(spacing.md, insets.top + 8),
+            paddingBottom: isFullscreen ? 0 : Math.max(spacing.md, insets.bottom + 8),
           },
         ]}>
         <View
@@ -56,34 +60,31 @@ export function Modal({
               borderColor: theme.semantic.border.hairline,
               borderRadius: isFullscreen ? 0 : theme.semantic.layout.radius.xl,
               borderWidth: isFullscreen ? 0 : 1,
-              padding: theme.semantic.layout.spacing.lg,
-              gap: theme.semantic.layout.spacing.sm,
+              padding: spacing.lg,
+              paddingTop: isFullscreen ? Math.max(spacing.lg, insets.top + 12) : spacing.lg,
+              gap: 12,
               flex: isFullscreen ? 1 : undefined,
+              maxHeight: isFullscreen ? undefined : '88%',
               maxWidth: isFullscreen ? undefined : 520,
             },
             style,
           ]}>
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t('settings.close')}
-            style={({ pressed }) => [
+          <View
+            style={[
               styles.closeArea,
               {
-                backgroundColor:
-                  closeStyle === 'ghost' ? 'transparent' : theme.semantic.bg.subtle,
-                borderColor:
-                  closeStyle === 'ghost' ? 'transparent' : theme.semantic.border.hairline,
-                borderWidth: closeStyle === 'ghost' ? 0 : 1,
-                opacity: pressed ? 0.72 : 1,
+                top: isFullscreen ? Math.max(14, insets.top + 8) : 14,
               },
             ]}>
-            <SymbolView
-              name={{ ios: 'xmark', android: 'close', web: 'close' }}
-              size={16}
-              tintColor={theme.semantic.text.primary}
+            <IconCircleButton
+              icon="close"
+              onPress={onClose}
+              accessibilityLabel={t('settings.close')}
+              tone={closeStyle === 'ghost' ? 'ghost' : 'neutral'}
+              size={44}
+              iconSize={20}
             />
-          </Pressable>
+          </View>
           {title ? (
             <Text
               style={[
@@ -130,24 +131,18 @@ const styles = StyleSheet.create({
   },
   closeArea: {
     position: 'absolute',
-    top: 14,
     right: 14,
     zIndex: 2,
-    width: 36,
-    height: 36,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   title: {
     fontSize: 21,
     lineHeight: 26,
     letterSpacing: 0.2,
-    paddingRight: 44,
+    paddingRight: 52,
   },
   subtitle: {
     fontSize: 14,
     lineHeight: 20,
-    paddingRight: 36,
+    paddingRight: 52,
   },
 });

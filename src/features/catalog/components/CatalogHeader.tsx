@@ -1,21 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { styles } from '@/src/features/catalog/styles/catalogStyles';
 import { useI18n } from '@/src/i18n';
-import { ELEVATION_STYLES, useTheme } from '@/src/theme';
+import { ELEVATION_STYLES, HUB_DEFAULT_ACCENT, useTheme } from '@/src/theme';
 import { AvatarSprite, IconCircleButton } from '@/src/ui/atoms';
 
 type CatalogHeaderProps = {
   nickname: string;
   avatarId: number;
-  nicknameDraft: string;
-  isEditingNickname: boolean;
-  onNicknameDraftChange: (value: string) => void;
-  onStartNicknameEditing: () => void;
-  onCommitNicknameEdit: () => void;
-  onOpenAvatarPicker: () => void;
-  onShuffleNickname: () => void;
+  onOpenProfileEditor: () => void;
   onOpenSettings: () => void;
   settingsLabel: string;
 };
@@ -23,13 +17,7 @@ type CatalogHeaderProps = {
 export function CatalogHeader({
   nickname,
   avatarId,
-  nicknameDraft,
-  isEditingNickname,
-  onNicknameDraftChange,
-  onStartNicknameEditing,
-  onCommitNicknameEdit,
-  onOpenAvatarPicker,
-  onShuffleNickname,
+  onOpenProfileEditor,
   onOpenSettings,
   settingsLabel,
 }: CatalogHeaderProps) {
@@ -37,97 +25,61 @@ export function CatalogHeader({
   const { theme } = useTheme();
 
   return (
-    <View
-      style={[
-        styles.topBar,
-        ELEVATION_STYLES.card,
-        {
-          backgroundColor: theme.semantic.bg.surface,
-          borderColor: theme.semantic.border.hairline,
-        },
-      ]}>
-      <View style={styles.identityRow}>
-        <Pressable
-          onPress={onOpenAvatarPicker}
-          accessibilityRole="button"
-          accessibilityLabel={t('catalog.editAvatar')}
-          style={({ pressed }) => [
-            styles.avatarButton,
+    <View style={styles.topBar}>
+      <Pressable
+        onPress={onOpenProfileEditor}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('catalog.editAvatar')} · ${nickname}`}
+        style={({ pressed }) => [
+          styles.identityRow,
+          {
+            opacity: pressed ? 0.86 : 1,
+            transform: [{ scale: pressed ? 0.98 : 1 }],
+          },
+        ]}>
+        <View style={[styles.avatarWrap, ELEVATION_STYLES.card]}>
+          <View
+            style={[
+              styles.avatarCircle,
+              {
+                backgroundColor: theme.semantic.bg.surface,
+                borderColor: theme.semantic.bg.surface,
+              },
+            ]}>
+            <AvatarSprite avatarId={avatarId} size={48} />
+          </View>
+          <View
+            style={[
+              styles.avatarEditBadge,
+              {
+                backgroundColor: HUB_DEFAULT_ACCENT.primary,
+                borderColor: theme.semantic.bg.app,
+              },
+            ]}>
+            <Ionicons name="pencil" size={11} color={HUB_DEFAULT_ACCENT.textOnPrimary} />
+          </View>
+        </View>
+
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.nicknameText,
             {
-              backgroundColor: theme.semantic.bg.subtle,
-              borderColor: theme.semantic.border.hairline,
-              opacity: pressed ? theme.semantic.motion.feedback.pressedOpacity : 1,
-              transform: [{ scale: pressed ? 0.96 : 1 }],
+              color: theme.semantic.text.primary,
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
             },
           ]}>
-          <AvatarSprite avatarId={avatarId} size={38} />
-        </Pressable>
+          {nickname}
+        </Text>
+      </Pressable>
 
-        {isEditingNickname ? (
-          <TextInput
-            value={nicknameDraft}
-            onChangeText={(value) => onNicknameDraftChange(value.slice(0, 20))}
-            onSubmitEditing={onCommitNicknameEdit}
-            onBlur={onCommitNicknameEdit}
-            autoFocus
-            maxLength={20}
-            returnKeyType="done"
-            style={[
-              styles.nicknameInput,
-              {
-                color: theme.semantic.text.primary,
-                fontFamily: theme.semantic.typography.titleFamily,
-                fontWeight: theme.semantic.typography.titleWeight,
-              },
-            ]}
-            placeholder={t('catalog.nicknamePlaceholder')}
-            placeholderTextColor={theme.semantic.input.placeholder}
-            underlineColorAndroid="transparent"
-          />
-        ) : (
-          <Pressable
-            onPress={onStartNicknameEditing}
-            accessibilityRole="button"
-            accessibilityLabel={t('catalog.editNickname')}
-            style={({ pressed }) => [
-              styles.nicknameTapTarget,
-              { opacity: pressed ? 0.72 : 1 },
-            ]}>
-            <View style={styles.nicknameTextRow}>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.nicknameText,
-                  {
-                    color: theme.semantic.text.primary,
-                    fontFamily: theme.semantic.typography.titleFamily,
-                    fontWeight: theme.semantic.typography.titleWeight,
-                  },
-                ]}>
-                {nickname}
-              </Text>
-              <Ionicons name="pencil" size={13} color={theme.semantic.text.muted} />
-            </View>
-          </Pressable>
-        )}
-      </View>
-
-      <View style={styles.topBarActions}>
-        <IconCircleButton
-          icon="shuffle-outline"
-          accessibilityLabel={t('catalog.shuffleNickname')}
-          onPress={onShuffleNickname}
-          size={40}
-          iconSize={19}
-        />
-        <IconCircleButton
-          icon="settings-outline"
-          accessibilityLabel={settingsLabel}
-          onPress={onOpenSettings}
-          size={40}
-          iconSize={19}
-        />
-      </View>
+      <IconCircleButton
+        icon="settings-outline"
+        accessibilityLabel={settingsLabel}
+        onPress={onOpenSettings}
+        iconSize={21}
+      />
     </View>
   );
 }

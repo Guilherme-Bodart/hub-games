@@ -118,6 +118,26 @@ export function useImpostorGameActions({
     triggerGameFeedback('confirm');
   }, [resultActionsAt, setResultStage]);
 
+  const handleGoVotingDirect = useCallback(() => {
+    if (!round) {
+      return;
+    }
+
+    triggerGameFeedback('vote');
+    void saveRound({
+      ...round,
+      phase: 'voting',
+      clues: {},
+      submittedCluePlayerIds: [],
+      usedClueTokens: [],
+      decisionVotes: {},
+      votingSelectionsByPlayer: {},
+      votingSubmittedPlayerIds: [],
+      votingTallies: {},
+      selectedSuspectIds: [],
+    });
+  }, [round, saveRound]);
+
   const handleGoClues = useCallback(() => {
     if (!round) {
       return;
@@ -191,7 +211,13 @@ export function useImpostorGameActions({
 
   const handleToggleVotingSuspect = useCallback(
     (playerId: string) => {
-      if (!round || !activeVotingPlayerId || !votingRevealDone || isVoteSelectionLocked) {
+      if (
+        !round ||
+        !activeVotingPlayerId ||
+        !votingRevealDone ||
+        isVoteSelectionLocked ||
+        playerId === activeVotingPlayerId
+      ) {
         return;
       }
 
@@ -274,6 +300,7 @@ export function useImpostorGameActions({
     handleSubmitImpostorGuess,
     fastForwardResult,
     handleGoClues,
+    handleGoVotingDirect,
     handleProceedToDecision,
     handleSubmitClue,
     handleAutoSubmitClue,

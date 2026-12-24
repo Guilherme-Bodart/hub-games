@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
-import { usePreferencesStore } from '@/src/features/settings/preferencesStore';
+import { usePreferencesStore } from '@/src/shared/preferences';
 import { playSfxCue, SfxCueId } from '@/src/ui/audio';
 
 export type GameFeedbackEvent =
@@ -50,36 +50,36 @@ export const triggerHaptic = (type: FeedbackHaptic): void => {
   }
 
   if (type === 'selection') {
-    void Haptics.selectionAsync();
+    void Haptics.selectionAsync().catch(() => undefined);
     return;
   }
 
   if (type === 'impactLight') {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
     return;
   }
 
   if (type === 'impactMedium') {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
     return;
   }
 
   if (type === 'impactHeavy') {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
     return;
   }
 
   if (type === 'success') {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     return;
   }
 
   if (type === 'warning') {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
     return;
   }
 
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
 };
 
 type TriggerFeedbackOptions = {

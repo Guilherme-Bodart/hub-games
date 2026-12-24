@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 
 import type { ReduceMotionMode } from '@/src/features/settings/preferencesStore';
 import { styles } from '@/src/features/settings/styles/settingsStyles';
 import type { Locale } from '@/src/i18n';
 import { HUB_DEFAULT_ACCENT, useTheme } from '@/src/theme';
-import { Card } from '@/src/ui/atoms';
+import { Card, SegmentedPillControl } from '@/src/ui/atoms';
 
 type ReduceMotionOptionView = {
   mode: ReduceMotionMode;
@@ -174,50 +174,16 @@ export function SettingsPreferencesCard({
           </View>
         </View>
 
-        <View
-          style={[
-            styles.segmentedTrack,
-            {
-              backgroundColor: theme.semantic.bg.subtle,
-              borderColor: theme.semantic.border.hairline,
-            },
-          ]}>
-          {reduceMotionOptions.map((option) => (
-            <Pressable
-              key={option.mode}
-              onPress={() => onSelectReduceMotion(option.mode)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: option.selected }}
-              accessibilityLabel={option.label}
-              style={({ pressed }) => [
-                styles.segmentedButton,
-                {
-                  backgroundColor: option.selected
-                    ? theme.semantic.bg.surface
-                    : 'transparent',
-                  borderColor: option.selected
-                    ? HUB_DEFAULT_ACCENT.primary
-                    : 'transparent',
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.segmentedLabel,
-                  {
-                    color: option.selected
-                      ? HUB_DEFAULT_ACCENT.primary
-                      : theme.semantic.text.secondary,
-                    fontFamily: theme.semantic.typography.titleFamily,
-                    fontWeight: theme.semantic.typography.titleWeight,
-                  },
-                ]}>
-                {option.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <SegmentedPillControl
+          accentColor={HUB_DEFAULT_ACCENT.primary}
+          accentTextColor={HUB_DEFAULT_ACCENT.textOnPrimary}
+          options={reduceMotionOptions.map((option) => ({
+            key: option.mode,
+            label: option.label,
+            selected: option.selected,
+          }))}
+          onSelect={(key) => onSelectReduceMotion(key as ReduceMotionMode)}
+        />
       </View>
     </Card>
   );

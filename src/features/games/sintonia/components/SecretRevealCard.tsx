@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { RevealCard } from '@/src/features/games/shared/reveal-card';
+import { REVEAL_CARD_DEFAULT_HOLD_MS, RevealCard } from '@/src/features/games/shared/reveal-card';
 import { styles } from '@/src/features/games/sintonia/styles/sintoniaStyles';
 import { SintoniaPlayer } from '@/src/features/games/sintonia/types';
 import { getGameAccent } from '@/src/theme';
@@ -63,8 +63,10 @@ export function SintoniaSecretRevealCard({
     <View style={styles.secretStage}>
       <RevealCard
         accessibilityLabel={player ? `Carta secreta de ${player.name}` : waitingLabel}
+        holdDurationMs={REVEAL_CARD_DEFAULT_HOLD_MS}
         content={{
           mode: 'number',
+          iconName: 'radio-outline',
           revealedLabel,
           value: player?.secretNumber ?? '',
         }}
@@ -110,6 +112,7 @@ export function SintoniaSecretRevealCard({
           disabled={!canAdvance}
           variant={isActionLocked ? 'secondary' : 'primary'}
           size="lg"
+          rightIcon={canAdvance ? 'arrow-forward' : undefined}
           color={isActionLocked ? undefined : accent.primary}
           plinthColor={isActionLocked ? undefined : accent.plinth}
           textColor={isActionLocked ? undefined : accent.textOnPrimary}
@@ -117,18 +120,22 @@ export function SintoniaSecretRevealCard({
         />
       )}
 
-      {!isWaitingOthers && helperLabel ? (
-        <Text
-          style={[
-            styles.secretRevealSubHint,
-            {
-              color: theme.semantic.text.muted,
-              fontFamily: theme.semantic.typography.bodyFamily,
-              fontWeight: theme.semantic.typography.bodyWeight,
-            },
-          ]}>
-          {helperLabel}
-        </Text>
+      {!isWaitingOthers ? (
+        <View style={styles.secretRevealSubHintSlot}>
+          <Text
+            numberOfLines={2}
+            style={[
+              styles.secretRevealSubHint,
+              {
+                opacity: helperLabel ? 1 : 0,
+                color: theme.semantic.text.muted,
+                fontFamily: theme.semantic.typography.bodyFamily,
+                fontWeight: theme.semantic.typography.bodyWeight,
+              },
+            ]}>
+            {helperLabel ?? ' '}
+          </Text>
+        </View>
       ) : null}
     </View>
   );

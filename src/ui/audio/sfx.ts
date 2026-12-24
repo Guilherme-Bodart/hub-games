@@ -19,45 +19,51 @@ export const SFX_SOURCES = {
 export type SfxCueId = keyof typeof SFX_SOURCES;
 
 const soundCache = new Map<SfxCueId, AudioPlayer>();
-let audioConfigured = false;
+const loadingByCue = new Map<SfxCueId, Promise<AudioPlayer | null>>();
+let audioConfigPromise: Promise<void> | null = null;
 
-const configureAudioMode = async (): Promise<void> => {
-  if (audioConfigured) {
-    return;
-  }
-
-  try {
-    await setAudioModeAsync({
+const configureAudioMode = (): Promise<void> => {
+  if (!audioConfigPromise) {
+    audioConfigPromise = setAudioModeAsync({
       allowsRecording: false,
       playsInSilentMode: true,
       interruptionMode: 'duckOthers',
       shouldPlayInBackground: false,
-    });
-  } catch {
-    // If audio mode fails we still let the app run without SFX.
+    }).catch(() => undefined);
   }
 
-  audioConfigured = true;
+  return audioConfigPromise;
 };
 
-const ensureSoundLoaded = async (cueId: SfxCueId): Promise<AudioPlayer | null> => {
+const ensureSoundLoaded = (cueId: SfxCueId): Promise<AudioPlayer | null> => {
   const cached = soundCache.get(cueId);
-
   if (cached) {
-    return cached;
+    return Promise.resolve(cached);
   }
 
-  try {
-    await configureAudioMode();
-    const player = createAudioPlayer(SFX_SOURCES[cueId], {
-      updateInterval: 500,
-    });
-    player.volume = 0.85;
-    soundCache.set(cueId, player);
-    return player;
-  } catch {
-    return null;
+  const inFlight = loadingByCue.get(cueId);
+  if (inFlight) {
+    return inFlight;
   }
+
+  const loadPromise = (async () => {
+    try {
+      await configureAudioMode();
+      const player = createAudioPlayer(SFX_SOURCES[cueId], {
+        updateInterval: 500,
+      });
+      player.volume = 0.85;
+      soundCache.set(cueId, player);
+      return player;
+    } catch {
+      return null;
+    } finally {
+      loadingByCue.delete(cueId);
+    }
+  })();
+
+  loadingByCue.set(cueId, loadPromise);
+  return loadPromise;
 };
 
 export const preloadSfxCues = async (cueIds: readonly SfxCueId[]): Promise<void> => {
@@ -86,6 +92,7 @@ export const playSfxCue = async (
 export const unloadAllSfx = async (): Promise<void> => {
   const players = Array.from(soundCache.values());
   soundCache.clear();
+  loadingByCue.clear();
 
   for (const player of players) {
     try {

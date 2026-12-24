@@ -1,7 +1,10 @@
-import * as Haptics from 'expo-haptics';
 import { Dispatch, MutableRefObject, SetStateAction, useCallback } from 'react';
 
-import { createHiddenRevealMap, createPlayersMap, evaluateRevealStep } from '@/src/features/games/sintonia/logic';
+import {
+  createHiddenRevealMap,
+  createPlayersMap,
+  evaluateRevealStep,
+} from '@/src/features/games/sintonia/logic';
 import {
   applyRemoteSintoniaRevealStep,
   finishRemoteSintoniaRound,
@@ -13,8 +16,11 @@ import {
   SintoniaRound,
   SintoniaRoundResult,
 } from '@/src/features/games/sintonia/types';
+import { triggerGameFeedback, triggerHaptic } from '@/src/ui/feedback';
 
-const REVEAL_INTERVAL_MS = 200;
+const REVEAL_INTERVAL_MS = 500;
+const POST_FAILURE_INTERVAL_MS = 450;
+const FAILURE_DRAMATIC_PAUSE_MS = 650;
 
 const waitWithTrackedTimer = (
   timersRef: MutableRefObject<Array<ReturnType<typeof setTimeout>>>,
@@ -29,6 +35,7 @@ type UseSintoniaRevealFlowParams = {
   round: SintoniaRound | null;
   phase: SintoniaPhase;
   orderedPlayerIds: string[];
+  streak: number;
   isRemoteRealtime: boolean;
   canControlCriticalActions: boolean;
   roomCode: string;
@@ -42,12 +49,14 @@ type UseSintoniaRevealFlowParams = {
   setRevealedCount: Dispatch<SetStateAction<number>>;
   setActiveSecretPlayerId: Dispatch<SetStateAction<string | null>>;
   setRoundError: Dispatch<SetStateAction<boolean>>;
+  setStreak: Dispatch<SetStateAction<number>>;
 };
 
 export function useSintoniaRevealFlow({
   round,
   phase,
   orderedPlayerIds,
+  streak,
   isRemoteRealtime,
   canControlCriticalActions,
   roomCode,
@@ -61,6 +70,7 @@ export function useSintoniaRevealFlow({
   setRevealedCount,
   setActiveSecretPlayerId,
   setRoundError,
+  setStreak,
 }: UseSintoniaRevealFlowParams) {
   const revealOrder = useCallback(async () => {
     if (!round || phase !== 'ordering') {
@@ -70,7 +80,6 @@ export function useSintoniaRevealFlow({
     try {
       const playersById = createPlayersMap(round.players);
       const hiddenMap = createHiddenRevealMap(round.players);
-
       clearTimers();
 
       if (!isRemoteRealtime) {
@@ -83,7 +92,6 @@ export function useSintoniaRevealFlow({
         if (!canControlCriticalActions) {
           return;
         }
-
         await startRemoteSintoniaReveal(roomCode, hiddenMap, localDeviceId);
       }
 
@@ -91,7 +99,8 @@ export function useSintoniaRevealFlow({
       let hasFailure = false;
 
       for (let index = 0; index < orderedPlayerIds.length; index += 1) {
-        await waitWithTrackedTimer(timersRef, REVEAL_INTERVAL_MS);
+        const delayMs = hasFailure ? POST_FAILURE_INTERVAL_MS : REVEAL_INTERVAL_MS;
+        await waitWithTrackedTimer(timersRef, delayMs);
 
         if (!isMountedRef.current) {
           return;
@@ -104,98 +113,54 @@ export function useSintoniaRevealFlow({
 
         const { isCorrect, nextPrevious } = evaluateRevealStep(previousNumber, player.secretNumber);
         previousNumber = nextPrevious;
+        const isFirstFailure = !isCorrect && !hasFailure;
 
         if (!isCorrect) {
           hasFailure = true;
         }
 
+        const feedback: SintoniaRevealFeedback = isCorrect ? 'correct' : 'incorrect';
+
         if (!isRemoteRealtime) {
           setRevealedCount(index + 1);
-          setRevealedById((currentState) => ({
-            ...currentState,
-            [player.id]: isCorrect ? 'correct' : 'incorrect',
-          }));
+          setRevealedById((currentState) => ({ ...currentState, [player.id]: feedback }));
         } else {
           await applyRemoteSintoniaRevealStep(
             roomCode,
             player.id,
-            isCorrect ? 'correct' : 'incorrect',
+            feedback,
             index + 1,
             localDeviceId
           );
         }
 
-        void Haptics.impactAsync(
-          isCorrect ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Heavy
-        );
-
-        if (!isCorrect) {
-          if (!isRemoteRealtime) {
-            const remainingUpdates: Record<string, SintoniaRevealFeedback> = {};
-            let remainingRevealCount = index + 1;
-
-            for (let remainingIndex = index + 1; remainingIndex < orderedPlayerIds.length; remainingIndex += 1) {
-              const remainingPlayer = playersById[orderedPlayerIds[remainingIndex]];
-
-              if (!remainingPlayer) {
-                continue;
-              }
-
-              const remainingEvaluation = evaluateRevealStep(previousNumber, remainingPlayer.secretNumber);
-              previousNumber = remainingEvaluation.nextPrevious;
-              remainingUpdates[remainingPlayer.id] =
-                remainingEvaluation.isCorrect ? 'correct' : 'incorrect';
-              remainingRevealCount = remainingIndex + 1;
-            }
-
-            if (Object.keys(remainingUpdates).length) {
-              setRevealedCount(remainingRevealCount);
-              setRevealedById((currentState) => ({
-                ...currentState,
-                ...remainingUpdates,
-              }));
-            }
-          } else {
-            for (let remainingIndex = index + 1; remainingIndex < orderedPlayerIds.length; remainingIndex += 1) {
-              if (!isMountedRef.current) {
-                return;
-              }
-
-              const remainingPlayer = playersById[orderedPlayerIds[remainingIndex]];
-
-              if (!remainingPlayer) {
-                continue;
-              }
-
-              const remainingEvaluation = evaluateRevealStep(previousNumber, remainingPlayer.secretNumber);
-              previousNumber = remainingEvaluation.nextPrevious;
-
-              await applyRemoteSintoniaRevealStep(
-                roomCode,
-                remainingPlayer.id,
-                remainingEvaluation.isCorrect ? 'correct' : 'incorrect',
-                remainingIndex + 1,
-                localDeviceId
-              );
-            }
+        if (isCorrect) {
+          triggerGameFeedback('confirm');
+        } else {
+          triggerGameFeedback('warning', { haptics: false });
+          triggerHaptic('impactHeavy');
+          if (isFirstFailure && index < orderedPlayerIds.length - 1) {
+            await waitWithTrackedTimer(timersRef, FAILURE_DRAMATIC_PAUSE_MS);
           }
-
-          break;
         }
       }
 
+      const nextStreak = hasFailure ? 0 : streak + 1;
+
       if (!isRemoteRealtime) {
+        setStreak(nextStreak);
         setRoundResult(hasFailure ? 'failure' : 'success');
         setPhase('finished');
       } else {
-        await finishRemoteSintoniaRound(roomCode, hasFailure ? 'failure' : 'success', localDeviceId);
+        await finishRemoteSintoniaRound(
+          roomCode,
+          hasFailure ? 'failure' : 'success',
+          localDeviceId,
+          nextStreak
+        );
       }
 
-      void Haptics.notificationAsync(
-        hasFailure
-          ? Haptics.NotificationFeedbackType.Error
-          : Haptics.NotificationFeedbackType.Success
-      );
+      triggerGameFeedback(hasFailure ? 'error' : 'result');
     } catch {
       if (!isRemoteRealtime) {
         setRoundError(true);
@@ -217,13 +182,10 @@ export function useSintoniaRevealFlow({
     setRevealedCount,
     setRoundError,
     setRoundResult,
+    setStreak,
+    streak,
     timersRef,
   ]);
 
-  return {
-    revealOrder,
-  };
+  return { revealOrder };
 }
-
-
-

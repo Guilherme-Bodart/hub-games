@@ -3,10 +3,21 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
   content: {
     gap: 16,
-    paddingBottom: 32,
+    paddingTop: 4,
+    paddingBottom: 24,
+    paddingHorizontal: 6,
   },
   cluesContent: {
-    paddingBottom: 40,
+    flexGrow: 1,
+    paddingBottom: 20,
+  },
+  scrollBleed: {
+    marginHorizontal: -6,
+  },
+  stickyFooter: {
+    paddingTop: 10,
+    paddingBottom: 6,
+    gap: 10,
   },
   emptyWrap: {
     flex: 1,
@@ -28,7 +39,7 @@ export const styles = StyleSheet.create({
     lineHeight: 19,
   },
   root: {
-    gap: 14,
+    gap: 12,
   },
   safeArea: {
     flex: 1,

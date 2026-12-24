@@ -1,10 +1,9 @@
-import { SymbolView } from 'expo-symbols';
-import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CandidateSubmission } from '@/src/features/games/red-green-flag/hooks/useRedGreenFlagGame';
-import { redGreenFlagStyles as styles } from '@/src/features/games/red-green-flag/styles/redGreenFlagStyles';
 import { ELEVATION_STYLES, getGameAccent, useTheme } from '@/src/theme';
-import { Badge, Card } from '@/src/ui/atoms';
+import { AvatarSprite } from '@/src/ui/atoms';
 
 type CandidatePitchCardProps = {
   submissions: CandidateSubmission[];
@@ -23,89 +22,134 @@ export function CandidatePitchCard({
 }: CandidatePitchCardProps) {
   const { theme } = useTheme();
   const accent = getGameAccent('red-green-flag');
-  const greenColor = accent.primary;
-  const greenTint = accent.tint;
-  const redTint = accent.secondaryTint ?? '#FFF1F2';
+  const roseColor = accent.secondary ?? '#F43F5E';
+  const roseTint = accent.secondaryTint ?? '#FFF1F2';
 
   return (
-    <Card
-      title={isPt ? 'Pretendentes na Pista' : 'Candidates on the Floor'}
-      subtitle={
-        isPt
-          ? `Cada Cupido defende seu combo em voz alta! Depois, ${singleName} toca no escolhido:`
-          : `Each Cupid defends their combo out loud! Then ${singleName} taps the winner:`
-      }>
-      <View style={styles.cardsColumn}>
-        {submissions.map((item, idx) => {
-          const isSelected = winningCupidId === item.cupidId;
-          return (
-            <Pressable
-              key={item.cupidId}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => onSelectWinner(item.cupidId)}
-              style={[
-                styles.pitchCard,
-                isSelected ? ELEVATION_STYLES.card : ELEVATION_STYLES.flat,
-                {
-                  backgroundColor: theme.semantic.bg.surface,
-                  borderColor: isSelected ? greenColor : theme.semantic.border.hairline,
-                },
-              ]}>
-              <View style={styles.pitchCardHeader}>
-                <Text
-                  style={[
-                    styles.pitchTitle,
-                    {
-                      color: isSelected ? greenColor : theme.semantic.text.secondary,
-                      fontFamily: theme.semantic.typography.titleFamily,
-                    },
-                  ]}>
-                  {isPt ? `Pretendente #${idx + 1}` : `Candidate #${idx + 1}`}
-                </Text>
-                <View
-                  style={[
-                    styles.selectIndicator,
-                    {
-                      backgroundColor: isSelected ? greenColor : theme.semantic.bg.subtle,
-                      borderColor: isSelected ? greenColor : theme.semantic.border.hairline,
-                    },
-                  ]}>
-                  {isSelected ? (
-                    <SymbolView
-                      name={{ ios: 'checkmark', android: 'check', web: 'check' }}
-                      size={12}
-                      tintColor="#FFFFFF"
-                    />
-                  ) : null}
-                </View>
-              </View>
+    <View style={styles.root}>
+      <Text
+        style={[
+          styles.subtitle,
+          {
+            color: theme.semantic.text.secondary,
+            fontFamily: theme.semantic.typography.bodyFamily,
+          },
+        ]}>
+        {isPt
+          ? `${singleName}, ouça os argumentos e escolha o seu Match!`
+          : `${singleName}, hear the pitches and pick your Match!`}
+      </Text>
 
-              <View
+      {submissions.map((item) => {
+        const selected = winningCupidId === item.cupidId;
+        return (
+          <Pressable
+            key={item.cupidId}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => onSelectWinner(item.cupidId)}
+            style={({ pressed }) => [
+              styles.card,
+              selected ? ELEVATION_STYLES.floating : ELEVATION_STYLES.card,
+              {
+                backgroundColor: selected ? roseTint : theme.semantic.bg.surface,
+                borderColor: selected ? roseColor : theme.semantic.border.hairline,
+                opacity: pressed ? 0.92 : 1,
+              },
+            ]}>
+            <View style={styles.cardHeader}>
+              <AvatarSprite avatarId={item.cupidAvatarId} size={30} />
+              <Text
                 style={[
-                  styles.pitchFlagBox,
-                  { backgroundColor: greenTint, borderColor: '#A7F3D0' },
+                  styles.cupidName,
+                  {
+                    color: theme.semantic.text.primary,
+                    fontFamily: theme.semantic.typography.titleFamily,
+                    fontWeight: theme.semantic.typography.titleWeight,
+                  },
                 ]}>
-                <Badge label="GREEN FLAG" variant="success" />
-                <Text style={[styles.pitchFlagText, { color: theme.semantic.text.primary }]}>
-                  {item.greenFlag}
-                </Text>
-              </View>
+                {isPt ? `Pretendente de ${item.cupidName}` : `${item.cupidName}'s pitch`}
+              </Text>
+              <Ionicons
+                name={selected ? 'heart' : 'heart-outline'}
+                size={20}
+                color={selected ? roseColor : theme.semantic.text.muted}
+              />
+            </View>
 
-              <View
+            <View style={styles.flagRow}>
+              <Ionicons name="flag" size={16} color={accent.primary} />
+              <Text
                 style={[
-                  styles.pitchFlagBox,
-                  { backgroundColor: redTint, borderColor: '#FECDD3' },
+                  styles.flagText,
+                  {
+                    color: theme.semantic.text.primary,
+                    fontFamily: theme.semantic.typography.bodyFamily,
+                  },
                 ]}>
-                <Badge label="RED FLAG" variant="error" />
-                <Text style={[styles.pitchFlagText, { color: theme.semantic.text.primary }]}>
-                  {item.redFlag}
-                </Text>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
-    </Card>
+                {item.greenFlag}
+              </Text>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: 'rgba(15, 23, 42, 0.08)' }]} />
+
+            <View style={styles.flagRow}>
+              <Ionicons name="flag" size={16} color={roseColor} />
+              <Text
+                style={[
+                  styles.flagText,
+                  {
+                    color: theme.semantic.text.primary,
+                    fontFamily: theme.semantic.typography.bodyFamily,
+                  },
+                ]}>
+                {item.redFlag}
+              </Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    gap: 12,
+  },
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 10,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  cupidName: {
+    flex: 1,
+    fontSize: 16,
+    lineHeight: 21,
+  },
+  flagRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  flagText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  divider: {
+    height: 1,
+    width: '100%',
+  },
+});

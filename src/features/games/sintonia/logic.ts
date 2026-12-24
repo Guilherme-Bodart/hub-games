@@ -15,6 +15,7 @@ type RoundPlayerSeed = Omit<SintoniaPlayer, 'secretNumber'>;
 type CreateSintoniaRoundParams = {
   lobby: HybridLobbyState;
   locale: Locale;
+  excludeThemes?: readonly string[];
   random?: () => number;
 };
 
@@ -30,15 +31,6 @@ const playerSeedSchema = z.object({
 const roundInputSchema = z.object({
   mode: z.enum(['local', 'remote']),
   players: z.array(playerSeedSchema).min(2).max(10),
-  themes: z
-    .array(
-      z.object({
-        prompt: z.string().min(4),
-        lowLabel: z.string().min(1),
-        highLabel: z.string().min(1),
-      })
-    )
-    .min(1),
 });
 
 const normalizeRandom = (random: () => number): number =>
@@ -46,12 +38,10 @@ const normalizeRandom = (random: () => number): number =>
 
 const shuffle = <T>(values: T[], random: () => number): T[] => {
   const next = [...values];
-
   for (let index = next.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(normalizeRandom(random) * (index + 1));
     [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
   }
-
   return next;
 };
 
@@ -75,15 +65,20 @@ const collectRoundPlayers = (lobby: HybridLobbyState): RoundPlayerSeed[] => {
 
 export const drawUniqueNumbers = (amount: number, random: () => number): number[] => {
   const pool = Array.from({ length: 100 }, (_, index) => index + 1);
-  const shuffledPool = shuffle(pool, random);
-  return shuffledPool.slice(0, amount);
+  return shuffle(pool, random).slice(0, amount);
 };
 
-const pickTheme = (
-  themes: readonly SintoniaThemeCategory[],
-  random: () => number
-): SintoniaThemeCategory =>
-  themes[Math.floor(normalizeRandom(random) * themes.length)];
+export const pickSintoniaTheme = (
+  locale: Locale,
+  excludeThemes: readonly string[] = [],
+  random: () => number = Math.random
+): SintoniaThemeCategory => {
+  const allThemes = getSintoniaThemes(locale);
+  const excludedSet = new Set(excludeThemes);
+  const available = allThemes.filter((theme) => !excludedSet.has(theme.prompt));
+  const pool = available.length > 0 ? available : allThemes;
+  return pool[Math.floor(normalizeRandom(random) * pool.length)];
+};
 
 export const createPlayersMap = (
   players: SintoniaPlayer[]
@@ -115,12 +110,12 @@ export const createDevicesReadyMap = (
 export const createSintoniaRound = ({
   lobby,
   locale,
+  excludeThemes = [],
   random = Math.random,
 }: CreateSintoniaRoundParams): SintoniaRound => {
   const parsedInput = roundInputSchema.parse({
     mode: lobby.mode,
     players: collectRoundPlayers(lobby),
-    themes: getSintoniaThemes(locale),
   });
 
   const secretNumbers = drawUniqueNumbers(parsedInput.players.length, random);
@@ -128,7 +123,7 @@ export const createSintoniaRound = ({
     ...player,
     secretNumber: secretNumbers[index],
   }));
-  const selectedTheme = pickTheme(parsedInput.themes, random);
+  const selectedTheme = pickSintoniaTheme(locale, excludeThemes, random);
 
   return {
     id: `sintonia-${Date.now()}`,
@@ -159,12 +154,31 @@ export const movePlayerId = (
   return nextOrder;
 };
 
+export const swapPlayerIds = (
+  playerIds: string[],
+  indexA: number,
+  indexB: number
+): string[] => {
+  if (
+    indexA === indexB ||
+    indexA < 0 ||
+    indexB < 0 ||
+    indexA >= playerIds.length ||
+    indexB >= playerIds.length
+  ) {
+    return playerIds;
+  }
+
+  const nextOrder = [...playerIds];
+  [nextOrder[indexA], nextOrder[indexB]] = [nextOrder[indexB], nextOrder[indexA]];
+  return nextOrder;
+};
+
 export const evaluateRevealStep = (
   previousNumber: number | null,
   currentNumber: number
 ): { isCorrect: boolean; nextPrevious: number } => {
   const isCorrect = previousNumber === null || currentNumber > previousNumber;
-
   return {
     isCorrect,
     nextPrevious: previousNumber === null ? currentNumber : Math.max(previousNumber, currentNumber),
@@ -179,31 +193,17 @@ export const evaluateOrdering = (
 
   for (let index = 0; index < orderedPlayerIds.length; index += 1) {
     const player = playersById[orderedPlayerIds[index]];
-
     if (!player) {
-      return {
-        isSuccess: false,
-        firstFailureIndex: index,
-      };
+      return { isSuccess: false, firstFailureIndex: index };
     }
 
-    const { isCorrect, nextPrevious } = evaluateRevealStep(
-      previousNumber,
-      player.secretNumber
-    );
-
+    const { isCorrect, nextPrevious } = evaluateRevealStep(previousNumber, player.secretNumber);
     if (!isCorrect) {
-      return {
-        isSuccess: false,
-        firstFailureIndex: index,
-      };
+      return { isSuccess: false, firstFailureIndex: index };
     }
 
     previousNumber = nextPrevious;
   }
 
-  return {
-    isSuccess: true,
-    firstFailureIndex: null,
-  };
+  return { isSuccess: true, firstFailureIndex: null };
 };

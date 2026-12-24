@@ -1,20 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ComponentProps } from 'react';
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
-import { useTheme } from '@/src/theme';
-import { resolveIconButtonTone, tactileShadowStyle } from '@/src/ui/atoms/tactile';
+import { ELEVATION_STYLES, useTheme } from '@/src/theme';
+import { type IconButtonTone, resolveIconButtonTone } from '@/src/ui/atoms/tactile';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
-type IconCircleButtonTone = 'neutral' | 'primary' | 'secondary';
 
 type IconCircleButtonProps = {
   icon: IconName;
   onPress: () => void;
   accessibilityLabel: string;
-  tone?: IconCircleButtonTone;
+  tone?: IconButtonTone;
   size?: number;
   iconSize?: number;
+  color?: string;
+  plinthColor?: string;
+  iconColor?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -26,12 +28,16 @@ export function IconCircleButton({
   tone = 'neutral',
   size = 44,
   iconSize = 20,
+  color,
+  iconColor,
   disabled = false,
   style,
 }: IconCircleButtonProps) {
   const { theme } = useTheme();
-  const standardRadius = size / 2;
+  const resolvedSize = Math.max(44, size);
   const resolvedTone = resolveIconButtonTone(theme, tone);
+  const isGhost = tone === 'ghost';
+  const hasBorder = tone === 'neutral' || tone === 'secondary';
 
   return (
     <Pressable
@@ -40,43 +46,30 @@ export function IconCircleButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
+        styles.base,
+        !disabled && !isGhost ? ELEVATION_STYLES.card : ELEVATION_STYLES.flat,
         {
-          width: size,
-          height: size,
+          width: resolvedSize,
+          height: resolvedSize,
+          backgroundColor: color ?? resolvedTone.backgroundColor,
+          borderWidth: hasBorder && !color ? 1 : 0,
+          borderColor: hasBorder && !color ? resolvedTone.borderColor : 'transparent',
+          opacity: disabled ? theme.semantic.motion.feedback.disabledOpacity : pressed ? 0.85 : 1,
+          transform: [{ scale: pressed && !disabled ? 0.94 : 1 }],
         },
         style,
       ]}>
-      {({ pressed }) => (
-        <View
-          style={[
-            styles.base,
-            tactileShadowStyle,
-            {
-              width: size,
-              height: size,
-              borderRadius: standardRadius,
-              backgroundColor: resolvedTone.backgroundColor,
-              borderColor: resolvedTone.borderColor,
-              opacity: pressed ? theme.semantic.motion.feedback.pressedOpacity : 1,
-              transform: [{ scale: pressed ? 0.96 : 1 }],
-            },
-          ]}>
-          <Ionicons name={icon} size={iconSize} color={resolvedTone.iconColor} />
-        </View>
-      )}
+      <Ionicons name={icon} size={iconSize} color={iconColor ?? resolvedTone.iconColor} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minWidth: 44,
-    minHeight: 44,
-    borderWidth: 1.5,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    overflow: 'hidden',
   },
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -7,7 +7,6 @@ import {
   ImpostorGuessingPhase,
   ImpostorResultPhase,
   ImpostorRevealPhase,
-  ImpostorRoundDecisionPhase,
   ImpostorRoundHeader,
   ImpostorRulesModal,
   ImpostorVotingPhase,
@@ -49,11 +48,10 @@ export function ImpostorGameScreen({ lobby, onExitLobby, setShellPhase }: GameRu
                 : 'Waiting for round setup. The host can start again.')
             }>
             <View style={styles.emptyActions}>
-              {game.canControl ? (
+              {game.isHostDevice ? (
                 <Button
                   label={game.copy.newRound}
                   color={accent.primary}
-                  plinthColor={accent.plinth}
                   onPress={() => {
                     triggerGameFeedback('confirm');
                     void game.initializeRound();
@@ -74,6 +72,9 @@ export function ImpostorGameScreen({ lobby, onExitLobby, setShellPhase }: GameRu
       </SafeAreaView>
     );
   }
+
+  const isCluesOrDecision =
+    game.round.phase === 'clues' || game.round.phase === 'roundDecision';
 
   return (
     <>
@@ -131,121 +132,162 @@ export function ImpostorGameScreen({ lobby, onExitLobby, setShellPhase }: GameRu
               onPressRevealOut={game.stopRevealHold}
               onAdvanceRevealPlayer={game.handleAdvanceRevealPlayer}
               onGoClues={game.handleGoClues}
+              onGoVotingDirect={game.handleGoVotingDirect}
             />
           </View>
         ) : (
-        <ScrollView
-          scrollEnabled={!isCardInteracting}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.content,
-            game.round.phase === 'clues' ? styles.cluesContent : null,
-          ]}>
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}>
+            <ScrollView
+              style={styles.scrollBleed}
+              scrollEnabled={!isCardInteracting}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[
+                styles.content,
+                isCluesOrDecision ? styles.cluesContent : null,
+              ]}>
+              {isCluesOrDecision ? (
+                <ImpostorCluesPhase
+                  round={game.round}
+                  isPt={game.isPt}
+                  theme={theme}
+                  isClueCycleComplete={game.isClueCycleComplete}
+                  activeTurnName={game.activeTurn?.name || ''}
+                  activeTurnId={game.activeTurn?.id || null}
+                  clueProgress={game.clueProgress}
+                  clueSubmittedCount={game.clueSubmittedCount}
+                  typingLabel={game.typingLabel}
+                  canSubmitClue={game.canSubmitClue}
+                  clueTurnLabel={
+                    game.round.phase === 'clues' && !game.isClueCycleComplete
+                      ? `${game.clueTurnRemainingSeconds}s`
+                      : ''
+                  }
+                  clueInput={game.clueInput}
+                  localPlayerIds={game.localPlayerIds}
+                  onChangeClueInput={game.setClueInput}
+                  onSubmitClue={game.handleSubmitClue}
+                  onProceedDecision={game.handleProceedToDecision}
+                  onDecisionVote={game.handleRoundDecisionVote}
+                  submitLabel={game.copy.submitClue}
+                  proceedLabel={game.copy.goDecision}
+                  isProceedDisabled={game.isRemote && !game.canControl}
+                />
+              ) : null}
 
-          {game.round.phase === 'clues' ? (
-            <ImpostorCluesPhase
-              round={game.round}
-              isPt={game.isPt}
-              theme={theme}
-              isClueCycleComplete={game.isClueCycleComplete}
-              activeTurnName={game.activeTurn?.name || ''}
-              activeTurnId={game.activeTurn?.id || null}
-              clueProgress={game.clueProgress}
-              clueSubmittedCount={game.clueSubmittedCount}
-              typingLabel={game.typingLabel}
-              canSubmitClue={game.canSubmitClue}
-              clueTurnLabel={
-                game.round.phase === 'clues' && !game.isClueCycleComplete
-                  ? `${game.clueTurnRemainingSeconds}s`
-                  : ''
-              }
-              clueInput={game.clueInput}
-              onChangeClueInput={game.setClueInput}
-              onSubmitClue={game.handleSubmitClue}
-              onProceedDecision={game.handleProceedToDecision}
-              submitLabel={game.copy.submitClue}
-              proceedLabel={game.copy.goDecision}
-              isProceedDisabled={game.isRemote && !game.canControl}
-            />
-          ) : null}
+              {game.round.phase === 'voting' ? (
+                <ImpostorVotingPhase
+                  round={game.round}
+                  copy={game.copy}
+                  isPt={game.isPt}
+                  theme={theme}
+                  activeVotingPlayerId={game.activeVotingPlayerId}
+                  localVotingPlayers={game.localVotingPlayers}
+                  localVotesSubmittedCount={game.localVotesSubmittedCount}
+                  activeVotingSelection={game.activeVotingSelection}
+                  isVoteSelectionLocked={game.isVoteSelectionLocked}
+                  votingRevealDone={game.votingRevealDone}
+                  voteCellWidth={game.voteCellWidth}
+                  allLocalVotingSubmitted={game.allLocalVotingSubmitted}
+                  onToggleSuspect={game.handleToggleVotingSuspect}
+                  onUnlockVote={game.handleUnlockVoteSelection}
+                  onConfirmVote={game.handleConfirmVoting}
+                  isConfirmDisabled={game.isConfirmVoteDisabled}
+                />
+              ) : null}
 
-          {game.round.phase === 'voting' ? (
-            <ImpostorVotingPhase
-              round={game.round}
-              copy={game.copy}
-              isPt={game.isPt}
-              theme={theme}
-              activeVotingPlayerId={game.activeVotingPlayerId}
-              localVotingPlayers={game.localVotingPlayers}
-              localVotesSubmittedCount={game.localVotesSubmittedCount}
-              activeVotingSelection={game.activeVotingSelection}
-              isVoteSelectionLocked={game.isVoteSelectionLocked}
-              votingRevealDone={game.votingRevealDone}
-              voteCellWidth={game.voteCellWidth}
-              allLocalVotingSubmitted={game.allLocalVotingSubmitted}
-              onToggleSuspect={game.handleToggleVotingSuspect}
-              onUnlockVote={game.handleUnlockVoteSelection}
-              onConfirmVote={game.handleConfirmVoting}
-              isConfirmDisabled={game.isConfirmVoteDisabled}
-            />
-          ) : null}
+              {game.round.phase === 'guessing' ? (
+                <ImpostorGuessingPhase
+                  round={game.round}
+                  localPlayerIds={game.localPlayerIds}
+                  hasVotingTallies={game.hasVotingTallies}
+                  votingTallies={game.votingTallies}
+                  guessDrafts={game.guessDrafts}
+                  theme={theme}
+                  copy={game.copy}
+                  isPt={game.isPt}
+                  onGuessDraftChange={game.onGuessDraftChange}
+                  onSubmitGuess={game.handleSubmitImpostorGuess}
+                />
+              ) : null}
 
-          {game.round.phase === 'roundDecision' ? (
-            <ImpostorRoundDecisionPhase
-              round={game.round}
-              localPlayerIds={game.localPlayerIds}
-              isPt={game.isPt}
-              theme={theme}
-              copy={game.copy}
-              onVote={game.handleRoundDecisionVote}
-            />
-          ) : null}
+              {game.round.phase === 'result' ? (
+                <ImpostorResultPhase
+                  round={game.round}
+                  copy={game.copy}
+                  isPt={game.isPt}
+                  theme={theme}
+                  resultStage={game.resultStage}
+                  resultActionsAt={game.resultActionsAt}
+                  revealResultBlockAt={game.revealResultBlockAt}
+                  votingResultBlockAt={game.votingResultBlockAt}
+                  bannerWinnerIsImpostor={game.bannerWinnerIsImpostor}
+                  resultShouldShowQuestionBlock={game.resultShouldShowQuestionBlock}
+                  hasVotingTallies={game.hasVotingTallies}
+                  voteBreakdown={game.voteBreakdown}
+                  impostorPlayers={game.impostorPlayers}
+                  resultFlickerStyle={game.resultFlickerStyle}
+                  onSkipSuspense={game.fastForwardResult}
+                  onNewRound={() => {
+                    triggerGameFeedback('confirm');
+                    void game.initializeRound();
+                  }}
+                  onBack={() => {
+                    triggerGameFeedback('warning');
+                    void game.handleExitLobby();
+                  }}
+                  canStartNewRound={!game.isRemote || game.isHostDevice}
+                />
+              ) : null}
+            </ScrollView>
 
-          {game.round.phase === 'guessing' ? (
-            <ImpostorGuessingPhase
-              round={game.round}
-              localPlayerIds={game.localPlayerIds}
-              hasVotingTallies={game.hasVotingTallies}
-              votingTallies={game.votingTallies}
-              guessDrafts={game.guessDrafts}
-              theme={theme}
-              copy={game.copy}
-              isPt={game.isPt}
-              onGuessDraftChange={game.onGuessDraftChange}
-              onSubmitGuess={game.handleSubmitImpostorGuess}
-            />
-          ) : null}
+            {game.round.phase === 'voting' ? (
+              <View style={styles.stickyFooter}>
+                <Button
+                  label={
+                    game.activeVotingPlayerId
+                      ? game.isPt
+                        ? 'Confirmar voto'
+                        : 'Confirm vote'
+                      : game.isPt
+                        ? 'Aguardando votos locais'
+                        : 'Waiting for local votes'
+                  }
+                  color={accent.primary}
+                  disabled={game.isConfirmVoteDisabled}
+                  onPress={game.handleConfirmVoting}
+                  size="lg"
+                />
+              </View>
+            ) : null}
 
-          {game.round.phase === 'result' ? (
-            <ImpostorResultPhase
-              round={game.round}
-              copy={game.copy}
-              isPt={game.isPt}
-              theme={theme}
-              resultStage={game.resultStage}
-              resultActionsAt={game.resultActionsAt}
-              revealResultBlockAt={game.revealResultBlockAt}
-              votingResultBlockAt={game.votingResultBlockAt}
-              bannerWinnerIsImpostor={game.bannerWinnerIsImpostor}
-              resultShouldShowQuestionBlock={game.resultShouldShowQuestionBlock}
-              hasVotingTallies={game.hasVotingTallies}
-              voteBreakdown={game.voteBreakdown}
-              impostorPlayers={game.impostorPlayers}
-              resultFlickerStyle={game.resultFlickerStyle}
-              onSkipSuspense={game.fastForwardResult}
-              onNewRound={() => {
-                triggerGameFeedback('confirm');
-                void game.initializeRound();
-              }}
-              onBack={() => {
-                triggerGameFeedback('warning');
-                void game.handleExitLobby();
-              }}
-              canStartNewRound={!game.isRemote || game.canControl}
-            />
-          ) : null}
-        </ScrollView>
+            {game.round.phase === 'result' && game.resultStage >= game.resultActionsAt ? (
+              <View style={styles.stickyFooter}>
+                <Button
+                  label={game.copy.newRound}
+                  color={accent.primary}
+                  onPress={() => {
+                    triggerGameFeedback('confirm');
+                    void game.initializeRound();
+                  }}
+                  disabled={game.isRemote && !game.isHostDevice}
+                  size="lg"
+                />
+                <Button
+                  label={game.copy.back}
+                  variant="secondary"
+                  onPress={() => {
+                    triggerGameFeedback('warning');
+                    void game.handleExitLobby();
+                  }}
+                  size="lg"
+                />
+              </View>
+            ) : null}
+          </KeyboardAvoidingView>
         )}
       </GameScreenShell>
 

@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { revealPhaseStyles as styles } from '@/src/features/games/impostor/styles/revealPhaseStyles';
 import { ImpostorRound } from '@/src/features/games/impostor/types';
-import { RevealCard } from '@/src/features/games/shared/reveal-card';
+import { REVEAL_CARD_DEFAULT_HOLD_MS, RevealCard } from '@/src/features/games/shared/reveal-card';
 import { ELEVATION_STYLES, getGameAccent } from '@/src/theme';
 import { ThemeTokens } from '@/src/theme/types';
 import { Button } from '@/src/ui/atoms';
@@ -24,6 +25,7 @@ type RevealPhaseProps = {
   onPressRevealOut: (playerId: string) => void;
   onAdvanceRevealPlayer: () => void;
   onGoClues: () => void;
+  onGoVotingDirect?: () => void;
 };
 
 export function ImpostorRevealPhase({
@@ -43,8 +45,21 @@ export function ImpostorRevealPhase({
   onPressRevealOut,
   onAdvanceRevealPlayer,
   onGoClues,
+  onGoVotingDirect,
 }: RevealPhaseProps) {
   const accent = getGameAccent('impostor-neon');
+  const [hasRevealedCurrent, setHasRevealedCurrent] = useState(false);
+
+  useEffect(() => {
+    setHasRevealedCurrent(false);
+  }, [currentRevealPlayer?.id]);
+
+  useEffect(() => {
+    if (currentRevealPlayer && heldRevealId === currentRevealPlayer.id) {
+      setHasRevealedCurrent(true);
+    }
+  }, [currentRevealPlayer, heldRevealId]);
+
   const currentPlayerLabel = currentRevealPlayer
     ? `${copy.revealPlayerProgress} ${revealPlayerIndex + 1}/${Math.max(localRevealPlayers.length, 1)}`
     : copy.revealWaitingLabel;
@@ -105,28 +120,7 @@ export function ImpostorRevealPhase({
 
       <View style={styles.headerBlock}>
         <Text
-          style={[
-            styles.passLabel,
-            {
-              color: accent.primary,
-              fontFamily: theme.semantic.typography.bodyFamily,
-              fontWeight: theme.semantic.typography.bodyWeight,
-            },
-          ]}>
-          {copy.revealPassLabel}
-        </Text>
-        <Text
-          style={[
-            styles.playerName,
-            {
-              color: theme.semantic.text.primary,
-              fontFamily: theme.semantic.typography.titleFamily,
-              fontWeight: theme.semantic.typography.titleWeight,
-            },
-          ]}>
-          {currentRevealPlayer.name}
-        </Text>
-        <Text
+          numberOfLines={1}
           style={[
             styles.playerHint,
             {
@@ -142,14 +136,18 @@ export function ImpostorRevealPhase({
       <RevealCard
         key={`reveal-card-${currentRevealPlayer.id}-${revealPlayerIndex}`}
         accessibilityLabel={`${isPt ? 'Carta secreta de' : 'Secret card for'} ${currentRevealPlayer.name}`}
+        holdDurationMs={REVEAL_CARD_DEFAULT_HOLD_MS}
         content={{
           mode: isImpostor ? 'impostor' : 'secret',
+          badgeLabel: isImpostor ? 'IMPOSTOR' : isPt ? 'CIVIL' : 'CIVILIAN',
+          iconName: isImpostor ? 'skull-outline' : 'key-outline',
           revealedLabel: isImpostor ? copy.revealImpostorPromptLabel : copy.revealCivilPromptLabel,
           value: isImpostor ? round.impostorPrompt : round.civilPrompt,
         }}
         copy={{
-          chargingLabel: copy.holdRevealHint,
+          chargingLabel: isPt ? 'Revelando carta...' : 'Revealing card...',
           holdHintLabel: copy.holdRevealHint,
+          passPillLabel: copy.revealPassLabel,
           releaseHintLabel: copy.releaseRevealHint,
           waitingLabel: copy.revealWaitingLabel,
         }}
@@ -166,12 +164,21 @@ export function ImpostorRevealPhase({
         <Button
           label={actionLabel}
           color={accent.primary}
-          plinthColor={accent.plinth}
           onPress={hasMoreRevealPlayers ? onAdvanceRevealPlayer : onGoClues}
-          disabled={!hasMoreRevealPlayers && isRemote && !canControl}
+          disabled={!hasRevealedCurrent || (!hasMoreRevealPlayers && isRemote && !canControl)}
           size="lg"
           style={styles.actionButton}
         />
+        {!hasMoreRevealPlayers && onGoVotingDirect ? (
+          <Button
+            label={isPt ? 'Ir direto para votação (falando)' : 'Skip to voting (voice)'}
+            variant="secondary"
+            onPress={onGoVotingDirect}
+            disabled={!hasRevealedCurrent || (isRemote && !canControl)}
+            size="md"
+            style={styles.actionButton}
+          />
+        ) : null}
         <Text
           style={[
             styles.actionPanelHint,

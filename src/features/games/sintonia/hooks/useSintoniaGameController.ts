@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { createPlayersMap } from '@/src/features/games/sintonia/logic';
 import { useSintoniaGameScreen } from '@/src/features/games/sintonia/hooks/useSintoniaGameScreen';
 import { useSintoniaOrdering } from '@/src/features/games/sintonia/hooks/useSintoniaOrdering';
 import { useSintoniaRevealFlow } from '@/src/features/games/sintonia/hooks/useSintoniaRevealFlow';
 import { useSintoniaRoundLifecycle } from '@/src/features/games/sintonia/hooks/useSintoniaRoundLifecycle';
 import { useSintoniaSecretPhase } from '@/src/features/games/sintonia/hooks/useSintoniaSecretPhase';
+import { createPlayersMap } from '@/src/features/games/sintonia/logic';
 import {
   SintoniaPhase,
   SintoniaRevealFeedback,
@@ -15,17 +15,13 @@ import {
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import { useLobbySessionStore } from '@/src/features/lobby';
 import { resolveLobbyActionAuthorityMode } from '@/src/features/lobby/gameSettings';
-import { Locale } from '@/src/i18n/types';
+import { Locale, TranslationKey } from '@/src/i18n/types';
 import { triggerGameFeedback } from '@/src/ui/feedback';
 
-type TranslateFn = (key: any, params?: Record<string, number | string>) => string;
+type TranslateFn = (key: TranslationKey, params?: Record<string, number | string>) => string;
 
-type UseSintoniaGameControllerParams = Pick<
-  GameRuntimeScreenProps,
-  'lobby' | 'setShellPhase'
-> & {
+type UseSintoniaGameControllerParams = Pick<GameRuntimeScreenProps, 'lobby' | 'setShellPhase'> & {
   locale: Locale;
-  viewportWidth: number;
   t: TranslateFn;
 };
 
@@ -33,7 +29,6 @@ export function useSintoniaGameController({
   lobby,
   setShellPhase,
   locale,
-  viewportWidth,
   t,
 }: UseSintoniaGameControllerParams) {
   const isRemoteRealtime = lobby.mode === 'remote';
@@ -50,9 +45,11 @@ export function useSintoniaGameController({
   const [revealedCount, setRevealedCount] = useState(0);
   const [activeSecretPlayerId, setActiveSecretPlayerId] = useState<string | null>(null);
   const [roundError, setRoundError] = useState(false);
+  const [streak, setStreak] = useState(0);
 
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const orderSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const localOrderLockUntilRef = useRef(0);
   const isMountedRef = useRef(true);
   const hasBootstrappedRemoteRoundRef = useRef(false);
   const latestLobbyRef = useRef(lobby);
@@ -60,7 +57,6 @@ export function useSintoniaGameController({
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((timer) => clearTimeout(timer));
     timersRef.current = [];
-
     if (orderSyncTimerRef.current) {
       clearTimeout(orderSyncTimerRef.current);
       orderSyncTimerRef.current = null;
@@ -77,15 +73,13 @@ export function useSintoniaGameController({
     [isHostDevice, lobby.gameSettings]
   );
 
-  const playersById = useMemo(() => (round ? createPlayersMap(round.players) : {}), [round]);
+  const canEditOrder = !isRemoteRealtime || canControlCriticalActions;
 
+  const playersById = useMemo(() => (round ? createPlayersMap(round.players) : {}), [round]);
   const orderedPlayers = useMemo(
     () => orderedPlayerIds.map((playerId) => playersById[playerId]).filter(Boolean),
     [orderedPlayerIds, playersById]
   );
-
-  const isCompactViewport = viewportWidth < 390;
-  const orderingGridColumns = viewportWidth >= 900 ? 4 : viewportWidth >= 520 ? 3 : 2;
 
   const secretPhase = useSintoniaSecretPhase({
     round,
@@ -100,15 +94,17 @@ export function useSintoniaGameController({
     setRoundError,
   });
 
-  const { startNewRound } = useSintoniaRoundLifecycle({
+  const { startNewRound, rerollTheme } = useSintoniaRoundLifecycle({
     lobby,
     locale,
     isRemoteRealtime,
     canControlCriticalActions,
     roomCode,
     localDeviceId,
+    streak,
     clearTimers,
     latestLobbyRef,
+    localOrderLockUntilRef,
     isMountedRef,
     hasBootstrappedRemoteRoundRef,
     setRound,
@@ -120,15 +116,17 @@ export function useSintoniaGameController({
     setDevicesReadyById: secretPhase.setDevicesReadyById,
     setActiveSecretPlayerId,
     setRoundError,
+    setStreak,
   });
 
-  const { handleOrderingCardMeasure, onDropPlayer } = useSintoniaOrdering({
+  const ordering = useSintoniaOrdering({
     phase,
-    orderingGridColumns,
+    canEditOrder,
     isRemoteRealtime,
     roomCode,
     localDeviceId,
     orderSyncTimerRef,
+    localOrderLockUntilRef,
     setOrderedPlayerIds,
   });
 
@@ -136,6 +134,7 @@ export function useSintoniaGameController({
     round,
     phase,
     orderedPlayerIds,
+    streak,
     isRemoteRealtime,
     canControlCriticalActions,
     roomCode,
@@ -149,6 +148,7 @@ export function useSintoniaGameController({
     setRevealedCount,
     setActiveSecretPlayerId,
     setRoundError,
+    setStreak,
   });
 
   const primaryAction = useMemo(
@@ -172,7 +172,7 @@ export function useSintoniaGameController({
                 triggerGameFeedback('submit');
                 void revealOrder();
               },
-              disabled: isRemoteRealtime && !canControlCriticalActions,
+              disabled: !canEditOrder,
             }
           : phase === 'revealing'
             ? {
@@ -189,19 +189,9 @@ export function useSintoniaGameController({
                   triggerGameFeedback('confirm');
                   void startNewRound();
                 },
-                disabled: isRemoteRealtime && !canControlCriticalActions,
+                disabled: !canEditOrder,
               },
-    [
-      canControlCriticalActions,
-      isRemoteRealtime,
-      orderedPlayerIds.length,
-      phase,
-      revealOrder,
-      revealedCount,
-      startNewRound,
-      t,
-      secretPhase,
-    ]
+    [canEditOrder, orderedPlayerIds.length, phase, revealOrder, revealedCount, secretPhase, startNewRound, t]
   );
 
   const ui = useSintoniaGameScreen({
@@ -212,7 +202,6 @@ export function useSintoniaGameController({
     realtimeStatus,
     round,
     roundError,
-    viewportWidth,
     isSecretWaitingOthers: secretPhase.isSecretWaitingOthers,
     setShellPhase,
     t,
@@ -223,14 +212,15 @@ export function useSintoniaGameController({
     phase,
     roundError,
     roundResult,
+    streak,
     isRemoteRealtime,
     realtimeError: isRemoteRealtime ? realtimeError : null,
     canControlCriticalActions,
+    canEditOrder,
     orderedPlayers,
     revealedById,
     revealedCount,
     currentSecretPlayer: secretPhase.currentSecretPlayer,
-    activeSecretPlayerId,
     isCurrentSecretRevealed: secretPhase.isCurrentSecretRevealed,
     isCurrentSecretViewed: secretPhase.isCurrentSecretViewed,
     isSecretWaitingOthers: secretPhase.isSecretWaitingOthers,
@@ -238,17 +228,18 @@ export function useSintoniaGameController({
     hasMoreLocalSecretPlayers: secretPhase.hasMoreLocalSecretPlayers,
     secretReadyPlayersCount: secretPhase.secretReadyPlayersCount,
     secretTotalPlayersCount: secretPhase.secretTotalPlayersCount,
-    isCompactViewport,
-    orderingGridColumns,
+    selectedPlayerId: ordering.selectedPlayerId,
+    dragTargetIndex: ordering.dragTargetIndex,
     primaryAction,
     handleSecretPlayerPressIn: secretPhase.handleSecretPlayerPressIn,
     handleSecretPlayerPressOut: secretPhase.handleSecretPlayerPressOut,
     advanceSecretCard: secretPhase.advanceSecretCard,
-    handleOrderingCardMeasure,
-    onDropPlayer,
+    handleOrderingCardMeasure: ordering.handleOrderingCardMeasure,
+    onDragPreview: ordering.onDragPreview,
+    onDropPlayer: ordering.onDropPlayer,
+    onTapPlayer: ordering.onTapPlayer,
     startNewRound,
+    rerollTheme,
     ...ui,
   };
 }
-
-

@@ -90,7 +90,9 @@ export function useImpostorDerivedState({
         []
       : [];
 
-  const isVoteSelectionLocked = Boolean(activeVotingPlayerId && !isVoteSelectionUnlocked);
+  const isVoteSelectionLocked = Boolean(
+    activeVotingPlayerId && localVotingPlayers.length >= 2 && !isVoteSelectionUnlocked
+  );
 
   const allLocalVotingSubmitted = Boolean(
     round && localVotingPlayers.every((player) => round.votingSubmittedPlayerIds.includes(player.id))
@@ -186,6 +188,7 @@ export function useImpostorDerivedState({
 
   return {
     canControl,
+    isHostDevice,
     localPlayerIds,
     localRevealPlayers,
     localVotingPlayers,

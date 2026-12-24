@@ -1,17 +1,16 @@
-import { SymbolView } from 'expo-symbols';
-import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { DrawingBoard } from '@/src/features/games/draw-pass/components/DrawingBoard';
 import { DRAW_CATEGORIES, DrawCategoryId } from '@/src/features/games/draw-pass/content';
-import { drawPassStyles as styles } from '@/src/features/games/draw-pass/styles/drawPassStyles';
 import {
   ChainEntry,
   DrawPassPlayer,
   Stroke,
 } from '@/src/features/games/draw-pass/types/drawPass.types';
 import { Locale } from '@/src/i18n';
-import { getGameAccent, useTheme } from '@/src/theme';
-import { AvatarSprite, Card, Input } from '@/src/ui/atoms';
+import { ELEVATION_STYLES, getGameAccent, useTheme } from '@/src/theme';
+import { AvatarSprite } from '@/src/ui/atoms';
 
 type DrawPassTurnCardProps = {
   locale: Locale;
@@ -24,9 +23,11 @@ type DrawPassTurnCardProps = {
   currentStrokes: Stroke[];
   currentGuess: string;
   previousEntry?: ChainEntry;
-  onSelectCategory: (id: DrawCategoryId) => void;
-  onRerollPrompt: () => void;
+  showCategoryControls?: boolean;
+  onSelectCategory?: (category: DrawCategoryId) => void;
+  onRerollPrompt?: () => void;
   onAddStroke: (stroke: Stroke) => void;
+  onUndoStroke?: () => void;
   onClearCanvas: () => void;
   onChangeGuess: (text: string) => void;
   onSubmitStep: () => void;
@@ -43,9 +44,11 @@ export function DrawPassTurnCard({
   currentStrokes,
   currentGuess,
   previousEntry,
+  showCategoryControls = turnIndex === 0,
   onSelectCategory,
   onRerollPrompt,
   onAddStroke,
+  onUndoStroke,
   onClearCanvas,
   onChangeGuess,
   onSubmitStep,
@@ -54,114 +57,221 @@ export function DrawPassTurnCard({
   const accent = getGameAccent('draw-pass');
 
   return (
-    <>
-      {turnIndex === 0 ? (
-        <View style={styles.categoryRow}>
-          {DRAW_CATEGORIES.map((cat) => {
-            const isActive = category === cat.id;
-            return (
-              <Pressable
-                key={cat.id}
-                accessibilityRole="button"
-                onPress={() => onSelectCategory(cat.id)}
-                style={[
-                  styles.categoryPill,
-                  {
-                    borderColor: isActive ? accent.primary : theme.semantic.border.hairline,
-                    backgroundColor: isActive ? accent.primary : theme.semantic.bg.surface,
-                  },
-                ]}>
+    <View style={styles.root}>
+      {isDrawingTurn ? (
+        <>
+          <View style={styles.promptBand}>
+            <View style={styles.promptHeader}>
+              <View style={[styles.tagPill, { backgroundColor: accent.tint }]}>
                 <Text
                   style={[
-                    styles.categoryPillText,
+                    styles.tagText,
                     {
-                      color: isActive ? accent.textOnPrimary : theme.semantic.text.secondary,
-                      fontFamily: theme.semantic.typography.titleFamily,
+                      color: accent.plinth,
+                      fontFamily: theme.semantic.typography.numberFamily,
+                      fontWeight: theme.semantic.typography.numberWeight,
                     },
                   ]}>
-                  {cat.label[locale]}
+                  {isPt ? 'Desenhe' : 'Draw'}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : null}
-
-      <Card>
-        <View style={styles.turnHeaderRow}>
-          <AvatarSprite avatarId={activePlayer.avatarId} size={40} />
-          <View style={styles.turnHeaderTextWrap}>
+              </View>
+              {showCategoryControls && onRerollPrompt ? (
+                <Pressable
+                  onPress={onRerollPrompt}
+                  style={[styles.rerollBtn, { backgroundColor: theme.semantic.bg.surface }]}>
+                  <Ionicons name="shuffle-outline" size={16} color={accent.plinth} />
+                </Pressable>
+              ) : null}
+            </View>
             <Text
               style={[
-                styles.playerTurnName,
-                { color: theme.semantic.text.primary, fontFamily: theme.semantic.typography.titleFamily },
+                styles.promptText,
+                {
+                  color: theme.semantic.text.primary,
+                  fontFamily: theme.semantic.typography.titleFamily,
+                  fontWeight: theme.semantic.typography.titleWeight,
+                },
               ]}>
-              {activePlayer.name}
+              “{promptToDraw}”
             </Text>
-            <Text style={[styles.turnInstruction, { color: theme.semantic.text.secondary }]}>
-              {isDrawingTurn
+            {showCategoryControls && onSelectCategory ? (
+              <View style={styles.categoriesRow}>
+                {DRAW_CATEGORIES.map((item) => {
+                  const active = item.id === category;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => onSelectCategory(item.id)}
+                      style={[
+                        styles.catChip,
+                        {
+                          backgroundColor: active ? accent.primary : theme.semantic.bg.surface,
+                          borderColor: active ? accent.primary : theme.semantic.border.hairline,
+                        },
+                      ]}>
+                      <Text
+                        style={[
+                          styles.catText,
+                          {
+                            color: active ? '#FFFFFF' : theme.semantic.text.secondary,
+                            fontFamily: theme.semantic.typography.bodyFamily,
+                            fontWeight: theme.semantic.typography.bodyWeight,
+                          },
+                        ]}>
+                        {item.label[locale]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+          </View>
+
+          <DrawingBoard
+            strokes={currentStrokes}
+            interactive
+            isPt={isPt}
+            onAddStroke={onAddStroke}
+            onUndo={onUndoStroke}
+            onClear={onClearCanvas}
+          />
+        </>
+      ) : (
+        <>
+          <View style={styles.guessHeader}>
+            {previousEntry?.type === 'drawing' ? (
+              <AvatarSprite avatarId={previousEntry.authorAvatarId} size={28} />
+            ) : (
+              <AvatarSprite avatarId={activePlayer.avatarId} size={28} />
+            )}
+            <Text
+              style={[
+                styles.guessTitle,
+                {
+                  color: theme.semantic.text.primary,
+                  fontFamily: theme.semantic.typography.titleFamily,
+                  fontWeight: theme.semantic.typography.titleWeight,
+                },
+              ]}>
+              {previousEntry?.type === 'drawing'
                 ? isPt
-                  ? 'Desenhe a frase abaixo sem escrever letras!'
-                  : 'Draw the prompt below without writing letters!'
+                  ? `O que ${previousEntry.authorName} desenhou?`
+                  : `What did ${previousEntry.authorName} draw?`
                 : isPt
-                  ? 'O que você acha que é esse desenho?'
-                  : 'What do you think this drawing is?'}
+                  ? 'O que você acha que é?'
+                  : 'What do you think it is?'}
             </Text>
           </View>
-          {turnIndex === 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={onRerollPrompt}
-              style={[
-                styles.rerollBtn,
-                { borderColor: theme.semantic.border.hairline, backgroundColor: theme.semantic.bg.subtle },
-              ]}>
-              <SymbolView
-                name={{ ios: 'arrow.triangle.2.circlepath', android: 'refresh', web: 'refresh' }}
-                size={13}
-                tintColor={theme.semantic.text.secondary}
-              />
-              <Text style={[styles.rerollBtnText, { color: theme.semantic.text.secondary }]}>
-                {isPt ? 'Trocar' : 'Reroll'}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
 
-        {isDrawingTurn ? (
-          <>
-            <View style={[styles.promptBanner, { borderColor: accent.primary, backgroundColor: accent.tint }]}>
-              <Text style={[styles.promptEyebrow, { color: accent.primary, fontFamily: theme.semantic.typography.titleFamily }]}>
-                {isPt ? 'TEMA PARA DESENHAR' : 'PROMPT TO DRAW'}
-              </Text>
-              <Text style={[styles.promptText, { color: theme.semantic.text.primary, fontFamily: theme.semantic.typography.titleFamily }]}>
-                {promptToDraw}
-              </Text>
-            </View>
-            <DrawingBoard
-              strokes={currentStrokes}
-              interactive
-              isPt={isPt}
-              onAddStroke={onAddStroke}
-              onClear={onClearCanvas}
-            />
-          </>
-        ) : (
-          <>
-            {previousEntry?.type === 'drawing' ? (
-              <DrawingBoard strokes={previousEntry.strokes} interactive={false} isPt={isPt} />
-            ) : null}
-            <Input
-              label={isPt ? 'Seu palpite sobre o desenho' : 'Your guess for the drawing'}
+          {previousEntry?.type === 'drawing' ? (
+            <DrawingBoard strokes={previousEntry.strokes} interactive={false} isPt={isPt} />
+          ) : null}
+
+          <View
+            style={[
+              styles.inputShell,
+              ELEVATION_STYLES.card,
+              {
+                backgroundColor: theme.semantic.bg.surface,
+                borderColor: 'rgba(15, 23, 42, 0.06)',
+              },
+            ]}>
+            <TextInput
               value={currentGuess}
               onChangeText={onChangeGuess}
-              onSubmitEditing={onSubmitStep}
-              returnKeyType="done"
-              placeholder={isPt ? 'Ex: Um cachorro dirigindo ônibus...' : 'E.g. A dog driving a bus...'}
+              placeholder={
+                isPt ? 'Escreva o que você acha que é...' : 'Type what you think it is...'
+              }
+              placeholderTextColor={theme.semantic.input.placeholder}
+              returnKeyType="send"
+              autoCorrect={false}
+              onSubmitEditing={currentGuess.trim() ? onSubmitStep : undefined}
+              style={[
+                styles.input,
+                {
+                  color: theme.semantic.text.primary,
+                  fontFamily: theme.semantic.typography.titleFamily,
+                  fontWeight: theme.semantic.typography.titleWeight,
+                },
+              ]}
             />
-          </>
-        )}
-      </Card>
-    </>
+          </View>
+        </>
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    gap: 14,
+  },
+  promptBand: {
+    gap: 8,
+  },
+  promptHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  tagPill: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  tagText: {
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+  },
+  rerollBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  promptText: {
+    fontSize: 20,
+    lineHeight: 26,
+  },
+  categoriesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  catChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  catText: {
+    fontSize: 12,
+    lineHeight: 15,
+  },
+  guessHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  guessTitle: {
+    fontSize: 18,
+    lineHeight: 23,
+    flex: 1,
+  },
+  inputShell: {
+    borderWidth: 1,
+    borderRadius: 999,
+    minHeight: 54,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+  },
+  input: {
+    fontSize: 16,
+    lineHeight: 21,
+    textAlign: 'center',
+    paddingVertical: 10,
+  },
+});

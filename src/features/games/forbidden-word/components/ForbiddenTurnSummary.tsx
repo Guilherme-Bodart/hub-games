@@ -1,9 +1,8 @@
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ForbiddenPlayer } from '@/src/features/games/forbidden-word/hooks/useForbiddenWordGame';
-import { forbiddenWordStyles as styles } from '@/src/features/games/forbidden-word/styles/forbiddenWordStyles';
-import { ELEVATION_STYLES, getGameAccent, useTheme } from '@/src/theme';
-import { AvatarSprite, Badge } from '@/src/ui/atoms';
+import { ForbiddenPlayer } from '@/src/features/games/forbidden-word/types/forbiddenWord.types';
+import { getGameAccent, useTheme } from '@/src/theme';
+import { AvatarSprite } from '@/src/ui/atoms';
 
 type ForbiddenTurnSummaryProps = {
   speaker: ForbiddenPlayer;
@@ -22,68 +21,60 @@ export function ForbiddenTurnSummary({
   const accent = getGameAccent('forbidden-word');
 
   return (
-    <View
-      style={[
-        styles.summaryCard,
-        ELEVATION_STYLES.card,
-        {
-          backgroundColor: theme.semantic.bg.surface,
-          borderColor: accent.primary,
-        },
-      ]}>
-      <Badge label={isPt ? 'Tempo Esgotado' : "Time's Up"} variant="warning" />
-      <AvatarSprite avatarId={speaker.avatarId} size={56} />
+    <View style={styles.root}>
+      <View style={[styles.avatarHalo, { backgroundColor: accent.tint }]}>
+        <AvatarSprite avatarId={speaker.avatarId} size={82} />
+      </View>
       <Text
         style={[
-          styles.summaryTitle,
+          styles.title,
           {
             color: theme.semantic.text.primary,
             fontFamily: theme.semantic.typography.titleFamily,
             fontWeight: theme.semantic.typography.titleWeight,
           },
         ]}>
-        {isPt ? `Fim do turno de ${speaker.name}!` : `${speaker.name}'s turn ended!`}
+        {isPt ? `Fim do turno de ${speaker.name}` : `End of ${speaker.name}'s turn`}
       </Text>
 
-      <View style={styles.summaryStatsRow}>
-        <View
-          style={[
-            styles.summaryStatTile,
-            { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
-          ]}>
+      <View
+        style={[
+          styles.statsStrip,
+          {
+            borderTopColor: 'rgba(15, 23, 42, 0.08)',
+            borderBottomColor: 'rgba(15, 23, 42, 0.08)',
+          },
+        ]}>
+        <View style={styles.statCell}>
           <Text
             style={[
-              styles.summaryStatValue,
+              styles.statValue,
               {
-                color: theme.semantic.status.success,
+                color: '#10B981',
                 fontFamily: theme.semantic.typography.numberFamily,
                 fontWeight: theme.semantic.typography.numberWeight,
               },
             ]}>
-            +{turnHits}
+            {turnHits}
           </Text>
           <Text
             style={[
-              styles.summaryStatLabel,
+              styles.statLabel,
               {
-                color: theme.semantic.status.success,
-                fontFamily: theme.semantic.typography.titleFamily,
+                color: theme.semantic.text.secondary,
+                fontFamily: theme.semantic.typography.bodyFamily,
               },
             ]}>
-            {isPt ? 'Acertos' : 'Hits'}
+            {turnHits === 1 ? (isPt ? 'Acerto' : 'Hit') : isPt ? 'Acertos' : 'Hits'}
           </Text>
         </View>
-
-        <View
-          style={[
-            styles.summaryStatTile,
-            { backgroundColor: '#FFF1F2', borderColor: '#FECDD3' },
-          ]}>
+        <View style={[styles.divider, { backgroundColor: 'rgba(15, 23, 42, 0.08)' }]} />
+        <View style={styles.statCell}>
           <Text
             style={[
-              styles.summaryStatValue,
+              styles.statValue,
               {
-                color: theme.semantic.status.error,
+                color: '#EF4444',
                 fontFamily: theme.semantic.typography.numberFamily,
                 fontWeight: theme.semantic.typography.numberWeight,
               },
@@ -92,16 +83,64 @@ export function ForbiddenTurnSummary({
           </Text>
           <Text
             style={[
-              styles.summaryStatLabel,
+              styles.statLabel,
               {
-                color: theme.semantic.status.error,
-                fontFamily: theme.semantic.typography.titleFamily,
+                color: theme.semantic.text.secondary,
+                fontFamily: theme.semantic.typography.bodyFamily,
               },
             ]}>
-            {isPt ? 'Buzinas' : 'Buzzes'}
+            {turnBuzzes === 1 ? (isPt ? 'Buzina' : 'Buzz') : isPt ? 'Buzinas' : 'Buzzes'}
           </Text>
         </View>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+  },
+  avatarHalo: {
+    width: 100,
+    height: 100,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+  },
+  title: {
+    fontSize: 24,
+    lineHeight: 30,
+    textAlign: 'center',
+  },
+  statsStrip: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    paddingVertical: 16,
+    marginTop: 6,
+  },
+  statCell: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
+  statValue: {
+    fontSize: 34,
+    lineHeight: 38,
+  },
+  statLabel: {
+    fontSize: 13,
+    lineHeight: 17,
+  },
+  divider: {
+    width: 1,
+    height: 40,
+  },
+});

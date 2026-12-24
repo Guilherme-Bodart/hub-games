@@ -78,6 +78,9 @@ export function useLobbyDerivedState({
   const actionAuthorityMode = lobby ? resolveLobbyActionAuthorityMode(lobby.gameSettings) : 'host-only';
   const supportsOnlineSync = selectedGame?.supportsOnlineSync ?? false;
   const allowLocalPlayers = lobby ? resolveAllowLocalPlayers(lobby.gameSettings) : true;
+  const connectedDevicesCount = lobby ? lobby.devices.filter((d) => d.isConnected).length : 0;
+  const canPlayLocalOnlyGames =
+    !lobby || lobby.mode !== 'remote' || (allowLocalPlayers && connectedDevicesCount <= 1);
   const hasAnyMultiPlayerDevice = visibleDevices.some((device) => device.players.length > 1);
   const isImpostorLobby = lobby?.gameId === 'impostor-neon';
   const isRemoteImpostorLobby = lobby?.mode === 'remote' && isImpostorLobby;
@@ -121,6 +124,7 @@ export function useLobbyDerivedState({
     actionAuthorityMode,
     supportsOnlineSync,
     allowLocalPlayers,
+    canPlayLocalOnlyGames,
     hasAnyMultiPlayerDevice,
     isImpostorLobby,
     isRemoteImpostorLobby,

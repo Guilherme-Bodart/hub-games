@@ -84,13 +84,3 @@ export const buildInitialHybridLobby = (
     startAt: null,
   };
 };
-
-export const hybridLobbyJsonExample = {
-  roomCode: '7ZP2K',
-  gameId: 'sintonia',
-  mode: 'remote',
-  gameSettings: getDefaultLobbyGameSettings('sintonia'),
-  selectedDeviceId: 'device-local-1',
-  startAt: null,
-  devices: [createLocalDevice(), createRemoteDevice()],
-};

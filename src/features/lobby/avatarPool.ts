@@ -1,5 +1,5 @@
 import { HybridLobbyState } from '@/src/features/lobby/types';
-import { AVATAR_ASSET_TOTAL } from '@/src/features/lobby/avatarCatalog';
+import { AVATAR_ASSET_TOTAL } from '@/src/shared/avatars';
 
 export const AVATAR_SPRITE_TOTAL = AVATAR_ASSET_TOTAL;
 

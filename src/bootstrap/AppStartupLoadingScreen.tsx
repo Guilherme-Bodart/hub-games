@@ -1,21 +1,47 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+
+import { useI18n } from '@/src/i18n';
+import { ELEVATION_STYLES, useTheme } from '@/src/theme';
 
 export function AppStartupLoadingScreen() {
+  const { theme } = useTheme();
+  const { locale } = useI18n();
+  const subtitle = locale === 'pt' ? 'Carregando jogos...' : 'Loading games...';
+
   return (
-    <View style={styles.root}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={['#EFF4FA', '#E7EEF7', '#DDE6F1']}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View pointerEvents="none" style={styles.overlay} />
-      <View style={styles.card}>
-        <Text style={styles.title}>FESTA HUB</Text>
-        <ActivityIndicator size="small" color="#5B69D8" />
-        <Text style={styles.subtitle}>Carregando jogos...</Text>
+    <View style={[styles.root, { backgroundColor: theme.semantic.bg.app }]}>
+      <View
+        style={[
+          styles.card,
+          ELEVATION_STYLES.card,
+          {
+            backgroundColor: theme.semantic.bg.surface,
+            borderColor: theme.semantic.border.hairline,
+          },
+        ]}>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: theme.semantic.text.primary,
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
+            },
+          ]}>
+          FESTA HUB
+        </Text>
+        <ActivityIndicator size="small" color={theme.semantic.button.primary.bg} />
+        <Text
+          style={[
+            styles.subtitle,
+            {
+              color: theme.semantic.text.secondary,
+              fontFamily: theme.semantic.typography.bodyFamily,
+              fontWeight: theme.semantic.typography.bodyWeight,
+            },
+          ]}>
+          {subtitle}
+        </Text>
       </View>
     </View>
   );
@@ -26,40 +52,24 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#DDE4EE',
     paddingHorizontal: 24,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(255,255,255,0.08)',
   },
   card: {
     width: '100%',
     maxWidth: 340,
     borderRadius: 28,
     borderWidth: 1,
-    borderColor: '#DCE2EC',
-    backgroundColor: '#F6F8FC',
     paddingHorizontal: 24,
     paddingVertical: 24,
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#000000',
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
   },
   title: {
-    color: '#23254D',
-    fontFamily: 'Baloo2_700Bold',
     fontSize: 36,
-    lineHeight: 36,
+    lineHeight: 40,
     letterSpacing: 0.8,
   },
   subtitle: {
-    color: '#5A5C79',
-    fontFamily: 'Nunito_700Bold',
     fontSize: 14,
     lineHeight: 18,
   },

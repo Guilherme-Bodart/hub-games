@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-const ORDERING_GRID_ROW_GAP = 10;
-const ORDERING_GRID_COLUMN_GAP = 10;
+import { SPECTRUM_ROW_GAP } from '@/src/features/games/sintonia/hooks/useSintoniaOrdering';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -11,66 +10,29 @@ export const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 20,
+    gap: 12,
+  },
+  emptyAction: {
+    marginTop: 8,
   },
   errorStrip: {
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 8,
   },
   errorText: {
     fontSize: 12,
     lineHeight: 16,
   },
-  voiceNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-  },
-  voiceNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 17,
-  },
   hostHintStrip: {
-    borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   hostHintText: {
     fontSize: 12,
     lineHeight: 16,
-  },
-  playersMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  playersSectionTitle: {
-    fontSize: 17,
-    lineHeight: 22,
-  },
-  cardsViewport: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingTop: 10,
-    paddingBottom: 10,
-  },
-  emptyCardsState: {
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-  },
-  emptyCardsText: {
-    fontSize: 13,
-    lineHeight: 18,
     textAlign: 'center',
   },
   secretStage: {
@@ -79,10 +41,9 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   secretWaitingWrap: {
-    borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 20,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   secretWaitingText: {
     fontSize: 13,
@@ -92,133 +53,153 @@ export const styles = StyleSheet.create({
   secretPrimaryButton: {
     width: '100%',
   },
+  secretRevealSubHintSlot: {
+    minHeight: 34,
+    justifyContent: 'center',
+  },
   secretRevealSubHint: {
     fontSize: 12,
     lineHeight: 16,
     textAlign: 'center',
   },
-  orderingGrid: {
+  boardRoot: {
+    flex: 1,
+  },
+  anchorLabel: {
+    fontSize: 12,
+    lineHeight: 16,
+    paddingHorizontal: 2,
+  },
+  spectrumScroll: {
+    flex: 1,
+    marginHorizontal: -12,
+  },
+  spectrumListContent: {
+    paddingHorizontal: 12,
+    paddingTop: 4,
+    paddingBottom: 12,
+    gap: 8,
+  },
+  spectrumTrackRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: ORDERING_GRID_ROW_GAP,
-    columnGap: ORDERING_GRID_COLUMN_GAP,
-    paddingBottom: 8,
+    alignItems: 'stretch',
+    gap: 12,
+  },
+  spectrumRail: {
+    width: 10,
+    borderRadius: 999,
+    marginVertical: 4,
+    flexShrink: 0,
+  },
+  spectrumCardsCol: {
+    flex: 1,
+    gap: SPECTRUM_ROW_GAP,
+  },
+  emptyCardsState: {
+    paddingHorizontal: 12,
+    paddingVertical: 24,
+  },
+  emptyCardsText: {
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
   },
   orderingCard: {
-    width: '48.2%',
-    minHeight: 80,
-    position: 'relative',
-  },
-  flipShell: {
-    minHeight: 74,
+    borderWidth: 1,
+    borderRadius: 22,
+    minHeight: 58,
     position: 'relative',
   },
   flipFace: {
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     backfaceVisibility: 'hidden',
   },
   flipBackFace: {
     ...StyleSheet.absoluteFill,
-  },
-  cornerBadgeWrap: {
-    position: 'absolute',
-    right: 8,
-    top: 8,
-    alignItems: 'center',
-    gap: 5,
-    zIndex: 6,
   },
   cardMainRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  avatarWrap: {
-    width: 44,
-    height: 44,
-    borderWidth: 1,
+  orderingAvatarRing: {
+    width: 40,
+    height: 40,
     borderRadius: 999,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  orderBadge: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  orderBadgeText: {
-    fontSize: 12,
-    lineHeight: 14,
-  },
-  dragHandleWrap: {
-    minWidth: 22,
-    height: 18,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 3,
+    flexShrink: 0,
   },
   cardMeta: {
     flex: 1,
-    gap: 3,
-    paddingRight: 28,
+    minWidth: 0,
+    gap: 1,
   },
   playerName: {
-    fontSize: 15,
-    lineHeight: 19,
+    fontSize: 16,
+    lineHeight: 20,
   },
   playerHint: {
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 15,
+  },
+  revealedRightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   revealedNumber: {
     fontSize: 22,
-    lineHeight: 24,
+    lineHeight: 26,
+    minWidth: 32,
+    textAlign: 'right',
   },
-  resultBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  resultIconCircle: {
-    width: 42,
-    height: 42,
+  revealedStatusCircle: {
+    width: 26,
+    height: 26,
     borderRadius: 999,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  resultTextCol: {
-    flex: 1,
-    gap: 2,
+  resultBanner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingTop: 6,
+    paddingBottom: 2,
   },
   resultTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    justifyContent: 'center',
+    gap: 6,
   },
   resultTitle: {
-    flex: 1,
-    fontSize: 18,
-    lineHeight: 22,
+    fontSize: 17,
+    lineHeight: 21,
+    textAlign: 'center',
+    flexShrink: 1,
   },
   resultSubtitle: {
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  resultMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  resultStreakText: {
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
   },
   rulesIntroText: {
     fontSize: 14,
@@ -228,22 +209,20 @@ export const styles = StyleSheet.create({
     gap: 10,
   },
   rulesStepCard: {
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     gap: 6,
   },
   rulesStepPill: {
     alignSelf: 'flex-start',
-    borderWidth: 1,
     borderRadius: 999,
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 3,
   },
   rulesStepNumber: {
     fontSize: 11,
-    lineHeight: 13,
+    lineHeight: 14,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },

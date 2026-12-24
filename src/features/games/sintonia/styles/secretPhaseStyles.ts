@@ -1,103 +1,88 @@
 import { StyleSheet } from 'react-native';
 
 export const secretPhaseStyles = StyleSheet.create({
-  headerWrap: {
+  scaleOpen: {
+    paddingHorizontal: 2,
+    paddingVertical: 2,
+    gap: 10,
+  },
+  compactOpen: {
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    gap: 2,
+  },
+  eyebrowRowCentered: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
   },
-  rosterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 2,
+  compactThemeText: {
+    fontSize: 17,
+    lineHeight: 22,
+    textAlign: 'center',
   },
-  playerStack: {
+  scaleTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 10,
+  },
+  scaleTitleBlock: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  headerMetaLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     flexWrap: 'wrap',
   },
-  playerBubble: {
-    width: 28,
-    height: 28,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  plusBubbleLabel: {
-    fontSize: 11,
-    lineHeight: 13,
-  },
-  scaleCard: {
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 10,
-  },
-  scaleHeaderRow: {
-    alignItems: 'center',
-  },
-  scaleTitlePill: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
   scaleTitle: {
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.8,
+    fontSize: 13,
+    lineHeight: 16,
+    letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
-  scaleAxisRow: {
+  streakInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 3,
   },
-  scaleEdgeLabel: {
-    fontSize: 15,
-    lineHeight: 19,
-    flexShrink: 0,
-    textTransform: 'uppercase',
-  },
-  scaleTrackWrap: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  scaleTrack: {
-    height: 6,
-    borderRadius: 999,
-    position: 'relative',
-    overflow: 'visible',
-  },
-  scaleTrackGradient: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: 999,
-  },
-  scaleDotHalo: {
-    position: 'absolute',
-    width: 18,
-    height: 18,
-    borderRadius: 999,
-    borderWidth: 1,
-    top: -6,
-    left: '50%',
-    marginLeft: -9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scaleDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 999,
+  streakText: {
+    fontSize: 12,
+    lineHeight: 15,
   },
   scaleThemeText: {
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 23,
+    textAlign: 'left',
+  },
+  scaleThemeTextCentered: {
     textAlign: 'center',
-    letterSpacing: -0.2,
+  },
+  scaleAxisBlock: {
+    gap: 6,
+  },
+  scaleTrack: {
+    width: '100%',
+    height: 11,
+    borderRadius: 999,
+  },
+  scaleLabelsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  scaleEdgeLabel: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
+    textAlign: 'left',
+  },
+  scaleEdgeLabelRight: {
+    textAlign: 'right',
   },
 });

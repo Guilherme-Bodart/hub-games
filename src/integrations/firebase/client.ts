@@ -1,6 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseApp, FirebaseOptions, getApp, getApps, initializeApp } from 'firebase/app';
+import * as FirebaseAuthModule from 'firebase/auth';
 import { Auth, getAuth, signInAnonymously } from 'firebase/auth';
 import { Database, getDatabase, onValue, ref } from 'firebase/database';
+import { Platform } from 'react-native';
 
 export type FirebaseConnectionState =
   | 'disabled'
@@ -27,6 +30,11 @@ type FirebaseConfigInput = {
   projectId?: string;
   appId?: string;
   databaseURL?: string;
+};
+
+type AuthWithRNFactory = {
+  getReactNativePersistence?: (storage: typeof AsyncStorage) => FirebaseAuthModule.Persistence;
+  initializeAuth?: (app: FirebaseApp, deps?: { persistence?: FirebaseAuthModule.Persistence }) => Auth;
 };
 
 let cachedServices: FirebaseServices | null = null;
@@ -56,6 +64,25 @@ const sleep = (ms: number): Promise<void> =>
     setTimeout(resolve, ms);
   });
 
+const resolveFirebaseAuth = (app: FirebaseApp): Auth => {
+  if (Platform.OS === 'web') {
+    return getAuth(app);
+  }
+
+  const authModule = FirebaseAuthModule as AuthWithRNFactory;
+  if (authModule.initializeAuth && authModule.getReactNativePersistence) {
+    try {
+      return authModule.initializeAuth(app, {
+        persistence: authModule.getReactNativePersistence(AsyncStorage),
+      });
+    } catch {
+      return getAuth(app);
+    }
+  }
+
+  return getAuth(app);
+};
+
 export const getFirebaseServices = (): FirebaseServices => {
   if (cachedServices) {
     return cachedServices;
@@ -83,7 +110,7 @@ export const getFirebaseServices = (): FirebaseServices => {
   };
 
   const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+  const auth = resolveFirebaseAuth(app);
   const database = rawConfig.databaseURL ? getDatabase(app) : null;
 
   cachedServices = {
@@ -98,11 +125,6 @@ export const getFirebaseServices = (): FirebaseServices => {
   return cachedServices;
 };
 
-export const getFirebaseAuthUid = (): string | null => {
-  const services = getFirebaseServices();
-  return services.auth?.currentUser?.uid ?? null;
-};
-
 export const ensureFirebaseAnonymousAuth = async (): Promise<string> => {
   const services = getFirebaseServices();
 
@@ -110,8 +132,11 @@ export const ensureFirebaseAnonymousAuth = async (): Promise<string> => {
     throw new Error(services.error || 'Firebase Auth unavailable.');
   }
 
-  const currentUid = services.auth.currentUser?.uid;
+  if (typeof services.auth.authStateReady === 'function') {
+    await services.auth.authStateReady().catch(() => undefined);
+  }
 
+  const currentUid = services.auth.currentUser?.uid;
   if (currentUid) {
     return currentUid;
   }
@@ -135,11 +160,11 @@ export const ensureFirebaseAnonymousAuth = async (): Promise<string> => {
         return uid;
       } catch (error) {
         if (attempt === maxAttempts) {
-          if (error instanceof Error && error.message) {
-            throw new Error(error.message);
-          }
-
-          throw new Error('Failed to sign in anonymously.');
+          throw new Error(
+            error instanceof Error && error.message
+              ? error.message
+              : 'Failed to sign in anonymously.'
+          );
         }
 
         const backoffMs = Math.min(600 * 2 ** (attempt - 1), 5000);
@@ -177,12 +202,11 @@ export const subscribeFirebaseConnection = (
   onStatus({ state: 'connecting' });
 
   const connectedRef = ref(services.database, '.info/connected');
-  const unsubscribe = onValue(
+  return onValue(
     connectedRef,
     (snapshot) => {
-      const isConnected = snapshot.val() === true;
       onStatus({
-        state: isConnected ? 'connected' : 'disconnected',
+        state: snapshot.val() === true ? 'connected' : 'disconnected',
       });
     },
     (error) => {
@@ -192,6 +216,4 @@ export const subscribeFirebaseConnection = (
       });
     }
   );
-
-  return unsubscribe;
 };

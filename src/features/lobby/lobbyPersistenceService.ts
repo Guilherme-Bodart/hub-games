@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { normalizeAvatarId } from '@/src/features/lobby/avatarCatalog';
+import { normalizeAvatarId } from '@/src/shared/avatars';
 
 const CLIENT_ID_STORAGE_KEY = '@hub-games/realtime-client-id';
 const PREFERRED_NICKNAME_STORAGE_KEY = '@hub-games/preferred-nickname';

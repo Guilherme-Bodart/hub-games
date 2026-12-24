@@ -13,38 +13,6 @@ export const styles = StyleSheet.create({
     paddingBottom: 32,
     gap: 16,
   },
-  pillTrack: {
-    flexDirection: 'row',
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 4,
-    gap: 6,
-    marginTop: 4,
-  },
-  pillOptionPlinth: {
-    flex: 1,
-    borderRadius: 12,
-  },
-  pillOptionFace: {
-    minHeight: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  pillShortCode: {
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0.5,
-  },
-  pillLabel: {
-    fontSize: 15,
-    lineHeight: 19,
-  },
   prefRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,9 +28,9 @@ export const styles = StyleSheet.create({
     minWidth: 0,
   },
   prefIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -88,26 +56,5 @@ export const styles = StyleSheet.create({
   motionSection: {
     gap: 10,
     paddingTop: 6,
-  },
-  segmentedTrack: {
-    flexDirection: 'row',
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 4,
-    gap: 4,
-  },
-  segmentedButton: {
-    flex: 1,
-    minHeight: 38,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-  },
-  segmentedLabel: {
-    fontSize: 13,
-    lineHeight: 17,
   },
 });

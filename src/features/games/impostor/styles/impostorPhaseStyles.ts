@@ -1,6 +1,9 @@
 import { StyleSheet } from 'react-native';
 
-export const impostorPhaseStyles = StyleSheet.create({
+import { resultPhaseStyles } from '@/src/features/games/impostor/styles/resultPhaseStyles';
+import { votingPhaseStyles } from '@/src/features/games/impostor/styles/votingPhaseStyles';
+
+const basePhaseStyles = StyleSheet.create({
   stageHero: {
     borderWidth: 1,
     borderRadius: 24,
@@ -31,166 +34,43 @@ export const impostorPhaseStyles = StyleSheet.create({
     lineHeight: 20,
   },
   decisionStage: {
-    gap: 14,
-  },
-  decisionList: {
-    gap: 12,
+    gap: 10,
   },
   decisionRow: {
     borderWidth: 1,
-    borderRadius: 22,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
     gap: 12,
     overflow: 'visible',
+  },
+  decisionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
   decisionPlayerHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-  },
-  decisionPlayerName: {
-    fontSize: 19,
-    lineHeight: 25,
+    gap: 8,
     flex: 1,
+    minWidth: 0,
+  },
+  decisionTitle: {
+    fontSize: 16,
+    lineHeight: 21,
+  },
+  decisionMeta: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   decisionButtons: {
     flexDirection: 'row',
     gap: 10,
   },
-  decisionButton: {
+  decisionActionButton: {
     flex: 1,
-    borderWidth: 1,
-    borderRadius: 16,
-    minHeight: 74,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    gap: 4,
-  },
-  decisionButtonTitle: {
-    fontSize: 14,
-    lineHeight: 19,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-  },
-  decisionButtonHint: {
-    fontSize: 12,
-    lineHeight: 16,
-    textAlign: 'center',
-  },
-  voteStage: {
-    gap: 14,
-  },
-  activeVoterCard: {
-    borderWidth: 1,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    gap: 8,
-    overflow: 'visible',
-  },
-  activeVoterLabel: {
-    fontSize: 11,
-    lineHeight: 15,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    textAlign: 'center',
-  },
-  activeVoterName: {
-    fontSize: 24,
-    lineHeight: 31,
-    textAlign: 'center',
-  },
-  activeVoterMeta: {
-    fontSize: 12,
-    lineHeight: 17,
-    textAlign: 'center',
-  },
-  voteProgressDots: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  voteProgressDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  voteBoardWrap: {
-    position: 'relative',
-    borderRadius: 24,
-    borderWidth: 1,
-    overflow: 'visible',
-    padding: 12,
-    gap: 12,
-  },
-  voteGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  votePlayerCell: {
-    width: '48%',
-    minWidth: 0,
-    marginBottom: 10,
-  },
-  votePlayerCard: {
-    width: '100%',
-    minHeight: 80,
-    borderWidth: 1,
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    overflow: 'visible',
-  },
-  votePlayerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    width: '100%',
-  },
-  votePlayerMeta: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  votePlayerRole: {
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
-  votePlayerName: {
-    fontSize: 15,
-    lineHeight: 20,
-    textAlign: 'left',
-  },
-  votePrivacyOverlay: {
-    ...StyleSheet.absoluteFill,
-    borderWidth: 1,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    gap: 14,
-  },
-  votePrivacyText: {
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-  },
-  voteWaitingText: {
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
   },
   guessStage: {
     gap: 14,
@@ -259,111 +139,6 @@ export const impostorPhaseStyles = StyleSheet.create({
   fullWidthButton: {
     width: '100%',
   },
-  resultCard: {
-    gap: 16,
-  },
-  skipButton: {
-    alignSelf: 'flex-start',
-    minHeight: 36,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  skipButtonText: {
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  resultStateBanner: {
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 18,
-    paddingVertical: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  resultStateTitle: {
-    fontSize: 22,
-    lineHeight: 28,
-    textTransform: 'uppercase',
-    letterSpacing: 0.9,
-    textAlign: 'center',
-  },
-  resultStateSubtitle: {
-    fontSize: 16,
-    lineHeight: 22,
-    textAlign: 'center',
-  },
-  resultBlock: {
-    borderWidth: 1,
-    borderRadius: 18,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 12,
-  },
-  resultBlockTitle: {
-    fontSize: 16,
-    lineHeight: 22,
-  },
-  resultBlockLabel: {
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  resultImpostorRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 14,
-  },
-  resultImpostorCard: {
-    alignItems: 'center',
-    gap: 6,
-  },
-  resultImpostorName: {
-    fontSize: 14,
-    lineHeight: 19,
-  },
-  resultPromptRow: {
-    gap: 3,
-  },
-  resultPromptValue: {
-    fontSize: 19,
-    lineHeight: 26,
-  },
-  voteMapRow: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  voteMapTarget: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minWidth: 104,
-  },
-  voteMapTargetName: {
-    fontSize: 14,
-    lineHeight: 19,
-  },
-  voteMapVoters: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 4,
-  },
-  voteMapCount: {
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  resultActions: {
-    gap: 10,
-  },
   rulesStepsList: {
     gap: 10,
     marginTop: 4,
@@ -392,3 +167,9 @@ export const impostorPhaseStyles = StyleSheet.create({
     lineHeight: 20,
   },
 });
+
+export const impostorPhaseStyles = {
+  ...basePhaseStyles,
+  ...votingPhaseStyles,
+  ...resultPhaseStyles,
+};

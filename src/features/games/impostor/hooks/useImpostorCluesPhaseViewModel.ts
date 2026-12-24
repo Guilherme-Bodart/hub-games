@@ -15,7 +15,7 @@ export type PlayerClueCardViewModel = {
   historyLabel: string;
   historyEmptyLabel: string;
   tone: PlayerClueCardTone;
-  width: '100%' | '48.5%';
+  width: '100%' | '48%';
 };
 
 type ProgressStepViewModel = {
@@ -53,7 +53,7 @@ export function useImpostorCluesPhaseViewModel({
   typingLabel,
 }: UseImpostorCluesPhaseViewModelParams) {
   const { width } = useWindowDimensions();
-  const usesTwoColumns = width >= 760;
+  const usesTwoColumns = true;
 
   return useMemo(() => {
     const safeProgress = Math.max(0, Math.min(1, clueProgress));
@@ -63,7 +63,9 @@ export function useImpostorCluesPhaseViewModel({
         ? 'Hora da decis\u00E3o'
         : 'Decision time'
       : activeTurnName
-        ? activeTurnName
+        ? isPt
+          ? `Sua vez, ${activeTurnName}`
+          : `Your turn, ${activeTurnName}`
         : isPt
           ? 'Aguardando o pr\u00F3ximo jogador'
           : 'Waiting for the next player';
@@ -112,13 +114,22 @@ export function useImpostorCluesPhaseViewModel({
         historyLabel: isPt ? 'Antes' : 'Before',
         historyEmptyLabel: isPt ? 'Sem pistas anteriores.' : 'No previous clues yet.',
         tone,
-        width: usesTwoColumns ? '48.5%' : '100%',
+        width: usesTwoColumns ? '48%' : '100%',
       };
     });
 
-    const orderedCards = round.players
+    const allOrderedCards = round.players
       .map((player) => cards.find((card) => card.player.id === player.id))
       .filter((card): card is PlayerClueCardViewModel => Boolean(card));
+
+    const maxVisibleGrid = 4;
+    let visibleCards = allOrderedCards;
+    if (!isClueCycleComplete && allOrderedCards.length > maxVisibleGrid) {
+      const activeIdx = Math.min(round.activeTurnIndex, allOrderedCards.length - 1);
+      const maxStart = allOrderedCards.length - maxVisibleGrid;
+      const start = Math.min(Math.max(0, activeIdx - 1), maxStart);
+      visibleCards = allOrderedCards.slice(start, start + maxVisibleGrid);
+    }
 
     const focusIndex = Math.min(round.activeTurnIndex, Math.max(round.players.length - 1, 0));
     const visibleCount = Math.min(5, round.players.length);
@@ -166,7 +177,7 @@ export function useImpostorCluesPhaseViewModel({
               : 'Waiting for the current turn.',
       rosterEyebrow: isPt ? 'Mesa da rodada' : 'Round table',
       rosterTitle: isPt ? 'Quem j\u00E1 jogou' : 'Who already played',
-      cards: orderedCards,
+      cards: visibleCards,
       progressSteps,
     };
   }, [

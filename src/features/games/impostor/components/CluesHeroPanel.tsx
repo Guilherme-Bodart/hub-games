@@ -1,8 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { cluesPhaseStyles as styles } from '@/src/features/games/impostor/styles/cluesPhaseStyles';
-import { ELEVATION_STYLES, GameAccentPalette, getGameAccent } from '@/src/theme';
+import { getGameAccent } from '@/src/theme';
 import { ThemeTokens } from '@/src/theme/types';
 import { AvatarSprite } from '@/src/ui/atoms';
 
@@ -24,72 +24,32 @@ type CluesHeroPanelProps = {
   children?: ReactNode;
 };
 
-const resolveStepColors = (
-  state: 'submitted' | 'typing' | 'waiting',
-  theme: ThemeTokens,
-  accent: GameAccentPalette
-) => {
-  if (state === 'submitted') {
-    return {
-      bg: theme.semantic.badge.successBg,
-      border: theme.semantic.status.success,
-      text: theme.semantic.badge.successText,
-    };
-  }
-
-  if (state === 'typing') {
-    return {
-      bg: accent.tint,
-      border: accent.primary,
-      text: accent.plinth,
-    };
-  }
-
-  return {
-    bg: theme.semantic.bg.subtle,
-    border: theme.semantic.border.hairline,
-    text: theme.semantic.text.muted,
-  };
-};
-
 export function CluesHeroPanel({
   theme,
-  eyebrow,
   title,
   hint,
   progressLabel,
-  progressWidth,
   progressSteps,
   children,
 }: CluesHeroPanelProps) {
   const accent = getGameAccent('impostor-neon');
+  const currentStep =
+    progressSteps.find((step) => step.isCurrent) ??
+    progressSteps.find((step) => step.size === 'focus') ??
+    progressSteps[0];
 
   return (
-    <View
-      style={[
-        styles.heroPanel,
-        ELEVATION_STYLES.card,
-        {
-          backgroundColor: theme.semantic.bg.surface,
-          borderColor: theme.semantic.border.hairline,
-        },
-      ]}>
-      <View style={styles.heroHeader}>
-        <View style={styles.heroCopy}>
-          {eyebrow ? (
-            <Text
-              style={[
-                styles.heroEyebrow,
-                {
-                  color: accent.primary,
-                  fontFamily: theme.semantic.typography.bodyFamily,
-                  fontWeight: theme.semantic.typography.bodyWeight,
-                },
-              ]}>
-              {eyebrow}
-            </Text>
-          ) : null}
+    <View style={styles.container}>
+      <View style={styles.heroCenter}>
+        {currentStep ? (
+          <View style={[styles.avatarHalo, { backgroundColor: accent.tint }]}>
+            <AvatarSprite avatarId={currentStep.avatarId} size={80} />
+          </View>
+        ) : null}
+
+        <View style={styles.titleRow}>
           <Text
+            numberOfLines={1}
             style={[
               styles.heroTitle,
               {
@@ -100,102 +60,96 @@ export function CluesHeroPanel({
             ]}>
             {title}
           </Text>
-          {hint ? (
-            <Text
-              style={[
-                styles.heroHint,
-                {
-                  color: theme.semantic.text.secondary,
-                  fontFamily: theme.semantic.typography.bodyFamily,
-                  fontWeight: theme.semantic.typography.bodyWeight,
-                },
-              ]}>
-              {hint}
-            </Text>
+          {progressLabel ? (
+            <View style={[styles.timerPill, { backgroundColor: accent.tint }]}>
+              <Ionicons name="timer-outline" size={14} color={accent.plinth} />
+              <Text
+                style={[
+                  styles.timerText,
+                  {
+                    color: accent.plinth,
+                    fontFamily: theme.semantic.typography.numberFamily,
+                    fontWeight: theme.semantic.typography.numberWeight,
+                  },
+                ]}>
+                {progressLabel}
+              </Text>
+            </View>
           ) : null}
         </View>
 
-        {progressLabel ? (
-          <View
+        {hint ? (
+          <Text
             style={[
-              styles.progressBadge,
+              styles.heroHint,
               {
-                backgroundColor: accent.tint,
-                borderColor: accent.primary,
+                color: theme.semantic.text.secondary,
+                fontFamily: theme.semantic.typography.bodyFamily,
+                fontWeight: theme.semantic.typography.bodyWeight,
               },
             ]}>
-            <Text
-              style={[
-                styles.progressBadgeText,
-                {
-                  color: accent.plinth,
-                  fontFamily: theme.semantic.typography.numberFamily,
-                  fontWeight: theme.semantic.typography.numberWeight,
-                },
-              ]}>
-              {progressLabel}
-            </Text>
-          </View>
+            {hint}
+          </Text>
         ) : null}
       </View>
 
-      <View
-        style={[
-          styles.progressTrack,
-          {
-            backgroundColor: theme.semantic.bg.subtle,
-            borderColor: theme.semantic.border.hairline,
-          },
-        ]}>
-        <View
-          style={[
-            styles.progressFill,
-            {
-              backgroundColor: accent.primary,
-              width: progressWidth,
-            },
-          ]}
-        />
-      </View>
-
-      <View style={styles.progressStepsRow}>
-        {progressSteps.map((step) => {
-          const palette = resolveStepColors(step.state, theme, accent);
-
-          return (
-            <View key={step.id} style={styles.progressStepItem}>
-              <View
-                style={[
-                  step.size === 'focus' ? styles.progressStepAvatarFocus : styles.progressStepAvatarSide,
-                  {
-                    backgroundColor: palette.bg,
-                    borderColor: palette.border,
-                  },
-                ]}>
-                <AvatarSprite avatarId={step.avatarId} size={step.size === 'focus' ? 34 : 22} />
-              </View>
-              <Text
-                numberOfLines={1}
-                style={[
-                  step.size === 'focus' ? styles.progressStepTextFocus : styles.progressStepTextSide,
-                  {
-                    color: palette.text,
-                    fontFamily: step.isCurrent
-                      ? theme.semantic.typography.titleFamily
-                      : theme.semantic.typography.bodyFamily,
-                    fontWeight: step.isCurrent
-                      ? theme.semantic.typography.titleWeight
-                      : theme.semantic.typography.bodyWeight,
-                  },
-                ]}>
-                {step.label}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-
-      {children ? <View style={styles.heroBody}>{children}</View> : null}
+      {children ? <View style={styles.composerArea}>{children}</View> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'space-between',
+    gap: 24,
+    paddingTop: 28,
+    paddingBottom: 16,
+  },
+  heroCenter: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  avatarHalo: {
+    width: 98,
+    height: 98,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    maxWidth: '100%',
+  },
+  heroTitle: {
+    fontSize: 27,
+    lineHeight: 33,
+    flexShrink: 1,
+  },
+  timerPill: {
+    flexDirection: 'row',
+    minHeight: 28,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  timerText: {
+    fontSize: 13,
+    lineHeight: 16,
+  },
+  heroHint: {
+    fontSize: 14,
+    lineHeight: 19,
+    textAlign: 'center',
+  },
+  composerArea: {
+    width: '100%',
+  },
+});

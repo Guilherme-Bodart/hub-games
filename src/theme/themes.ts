@@ -1,10 +1,10 @@
 import { RawColors, ThemeName, ThemeTokens } from '@/src/theme/types';
 
 const STUDIO_RAW: RawColors = {
-  background: '#F4F6FB',
-  primary: '#5B6CFF',
-  secondary: '#EBF0F8',
-  accent: '#FF4D6D',
+  background: '#F8F9FF',
+  primary: '#4338CA',
+  secondary: '#EFF4FF',
+  accent: '#D94B69',
   surface: '#FFFFFF',
 };
 
@@ -14,88 +14,88 @@ const studioPartyTheme: ThemeTokens = {
   raw: STUDIO_RAW,
   semantic: {
     bg: {
-      app: '#F4F6FB',
+      app: '#F8F9FF',
       surface: '#FFFFFF',
-      subtle: '#EBF0F8',
+      subtle: '#EFF4FF',
       elevated: '#FFFFFF',
       overlay: '#FFFFFF',
-      scrim: 'rgba(19, 24, 48, 0.52)',
+      scrim: 'rgba(11, 28, 48, 0.48)',
     },
     text: {
-      primary: '#181C3A',
-      secondary: '#525C7A',
-      muted: '#7A85A3',
+      primary: '#0B1C30',
+      secondary: '#464554',
+      muted: '#737182',
       inverse: '#FFFFFF',
     },
     border: {
-      subtle: '#E2E8F4',
-      hairline: '#E2E8F4',
-      strong: '#C7D2E6',
-      accent: '#5B6CFF',
-      focus: '#5B6CFF',
+      subtle: '#DCE5F5',
+      hairline: '#DCE5F5',
+      strong: '#C7C4D7',
+      accent: '#4338CA',
+      focus: '#4338CA',
     },
     button: {
       primary: {
-        bg: '#5B6CFF',
-        plinth: '#3D4CE0',
+        bg: '#4338CA',
+        plinth: '#2A14B4',
         text: '#FFFFFF',
-        glow: '#5B6CFF',
+        glow: '#4338CA',
       },
       secondary: {
         bg: '#FFFFFF',
         plinth: '#D4DDF0',
-        text: '#181C3A',
+        text: '#0B1C30',
       },
       accent: {
-        bg: '#FF4D6D',
-        plinth: '#D92B4E',
+        bg: '#D94B69',
+        plinth: '#B32E4B',
         text: '#FFFFFF',
       },
       destructive: {
-        bg: '#F43F5E',
-        plinth: '#BE123C',
+        bg: '#C93655',
+        plinth: '#8E223B',
         text: '#FFFFFF',
       },
       ghost: {
-        bg: '#EBF0F8',
-        plinth: '#D4DDF0',
-        text: '#181C3A',
+        bg: '#EFF4FF',
+        plinth: '#DCE5F5',
+        text: '#0B1C30',
       },
     },
     card: {
       bg: '#FFFFFF',
-      border: '#E2E8F4',
+      border: '#DCE5F5',
       radius: 20,
       borderWidth: 1,
     },
     input: {
       bg: '#FFFFFF',
-      border: '#C7D2E6',
-      text: '#181C3A',
-      placeholder: '#7A85A3',
+      border: '#C7C4D7',
+      text: '#0B1C30',
+      placeholder: '#737182',
     },
     badge: {
-      successBg: '#ECFDF5',
-      successText: '#0A7B56',
-      errorBg: '#FFF1F2',
-      errorText: '#BE123C',
+      successBg: '#E6FBF3',
+      successText: '#0E7C56',
+      errorBg: '#FFE8EC',
+      errorText: '#B32E4B',
       warningBg: '#FFFBEB',
       warningText: '#B45309',
-      infoBg: '#EFF6FF',
-      infoText: '#1D4ED8',
+      infoBg: '#E5F2FF',
+      infoText: '#006591',
       hostBg: '#FFFBEB',
       hostText: '#B45309',
-      neutralBg: '#EBF0F8',
-      neutralText: '#525C7A',
+      neutralBg: '#EFF4FF',
+      neutralText: '#464554',
     },
     status: {
-      success: '#12B981',
-      error: '#F43F5E',
+      success: '#109E6D',
+      error: '#D94B69',
       warning: '#F59E0B',
-      info: '#3B82F6',
+      info: '#0EA5E9',
     },
     shadow: {
-      base: '#181C3A',
+      base: '#2A14B4',
     },
     layout: {
       spacing: {
@@ -170,9 +170,9 @@ const studioPartyTheme: ThemeTokens = {
         offline: '#7A85A3',
       },
       result: {
-        success: '#12B981',
-        failure: '#F43F5E',
-        pending: '#3B82F6',
+        success: '#109E6D',
+        failure: '#D94B69',
+        pending: '#4338CA',
       },
     },
     zIndex: {
@@ -220,8 +220,8 @@ export const resolveThemeName = (value: string): ThemeName | null => {
 export const getTheme = (_name: ThemeName = 'studioParty'): ThemeTokens => themes.studioParty;
 
 export const resolveThemeSystemGradient = (_name: ThemeName = 'studioParty'): [string, string] => [
-  '#F4F6FB',
-  '#E9EEF7',
+  '#F8F9FF',
+  '#EFF4FF',
 ];
 
 export const defaultThemeName: ThemeName = 'studioParty';

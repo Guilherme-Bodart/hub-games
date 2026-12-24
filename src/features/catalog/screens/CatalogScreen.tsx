@@ -30,13 +30,10 @@ export default function CatalogScreen() {
           <CatalogHeader
             nickname={state.nickname}
             avatarId={state.avatarId}
-            nicknameDraft={state.nicknameDraft}
-            isEditingNickname={state.isEditingNickname}
-            onNicknameDraftChange={handlers.setNicknameDraft}
-            onStartNicknameEditing={handlers.startNicknameEditing}
-            onCommitNicknameEdit={handlers.commitNicknameEdit}
-            onOpenAvatarPicker={handlers.openAvatarPicker}
-            onShuffleNickname={handlers.shuffleNickname}
+            onOpenProfileEditor={() => {
+              handlers.setNicknameDraft(state.nickname);
+              handlers.openAvatarPicker();
+            }}
             onOpenSettings={handlers.openSettings}
             settingsLabel={t('settings.title')}
           />
@@ -46,6 +43,18 @@ export default function CatalogScreen() {
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
+          <Text
+            style={[
+              styles.hubDisplayTitle,
+              {
+                color: theme.semantic.text.primary,
+                fontFamily: theme.semantic.typography.titleFamily,
+                fontWeight: theme.semantic.typography.titleWeight,
+              },
+            ]}>
+            Hub Games
+          </Text>
+
           <CatalogJoinBanner
             locale={locale}
             accessibilityLabel={t('catalog.openRoomAccessLabel')}
@@ -101,8 +110,15 @@ export default function CatalogScreen() {
       <CatalogAvatarPickerModal
         visible={state.isAvatarPickerVisible}
         selectedAvatarId={state.avatarId}
+        nicknameDraft={state.nicknameDraft}
+        onNicknameDraftChange={handlers.setNicknameDraft}
+        onCommitNicknameEdit={handlers.commitNicknameEdit}
+        onShuffleNickname={handlers.shuffleNickname}
         onSelectAvatar={handlers.selectAvatar}
-        onClose={handlers.closeAvatarPicker}
+        onClose={() => {
+          handlers.commitNicknameEdit();
+          handlers.closeAvatarPicker();
+        }}
       />
     </SafeAreaView>
   );

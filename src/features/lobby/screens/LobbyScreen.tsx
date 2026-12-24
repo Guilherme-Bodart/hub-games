@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LOBBY_SETTINGS_KEYS } from '@/src/features/lobby';
 import {
   LobbyAddPlayerModal,
+  LobbyGamePickerModal,
   LobbyHeaderPanel,
   LobbyLeaveConfirmModal,
   LobbyPlayersSection,
@@ -28,6 +29,10 @@ export default function LobbyScreen() {
     sessionRestoreStatus,
     settingsVisible,
     setSettingsVisible,
+    gamePickerVisible,
+    setGamePickerVisible,
+    canPlayLocalOnlyGames,
+    onSwitchGame,
     leaveModalVisible,
     dismissLeaveLobby,
     confirmLeaveLobby,
@@ -101,13 +106,7 @@ export default function LobbyScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.semantic.bg.app }]}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={backgroundGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <LinearGradient pointerEvents="none" colors={backgroundGradient} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -139,6 +138,9 @@ export default function LobbyScreen() {
           impostorLobbyBadgeLabel={headerPanelProps.impostorLobbyBadgeLabel}
           impostorContentModeLabel={headerPanelProps.impostorContentModeLabel}
           clueTimerBadgeLabel={headerPanelProps.clueTimerBadgeLabel}
+          canSwitchGame={headerPanelProps.canSwitchGame}
+          switchGameLabel={headerPanelProps.switchGameLabel}
+          onOpenGamePicker={headerPanelProps.onOpenGamePicker}
         />
 
         <LobbyPlayersSection
@@ -206,6 +208,14 @@ export default function LobbyScreen() {
             [LOBBY_SETTINGS_KEYS.impostorClueTurnSeconds]: value,
           })
         }
+      />
+
+      <LobbyGamePickerModal
+        visible={gamePickerVisible}
+        currentGameId={lobby.gameId}
+        canPlayLocalOnlyGames={canPlayLocalOnlyGames}
+        onSelectGame={onSwitchGame}
+        onClose={() => setGamePickerVisible(false)}
       />
 
       <LobbyLeaveConfirmModal

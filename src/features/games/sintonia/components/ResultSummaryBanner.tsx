@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
+import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 
 import { styles } from '@/src/features/games/sintonia/styles/sintoniaStyles';
 import { SintoniaRoundResult } from '@/src/features/games/sintonia/types';
-import { ELEVATION_STYLES, useTheme } from '@/src/theme';
-import { Badge } from '@/src/ui/atoms';
+import { useTheme } from '@/src/theme';
 
 type SintoniaResultSummaryBannerProps = {
   roundResult: SintoniaRoundResult;
@@ -12,6 +12,8 @@ type SintoniaResultSummaryBannerProps = {
   subtitle: string;
   correctCount: number;
   totalCount: number;
+  streak?: number;
+  streakLabel?: string;
 };
 
 export function SintoniaResultSummaryBanner({
@@ -20,69 +22,67 @@ export function SintoniaResultSummaryBanner({
   subtitle,
   correctCount,
   totalCount,
+  streak = 0,
+  streakLabel,
 }: SintoniaResultSummaryBannerProps) {
   const { theme } = useTheme();
   const isSuccess = roundResult === 'success';
   const statusColor = isSuccess ? theme.semantic.status.success : theme.semantic.status.error;
-  const badgeBg = isSuccess ? theme.semantic.badge.successBg : theme.semantic.badge.errorBg;
+  const titleColor = isSuccess
+    ? theme.semantic.badge.successText
+    : theme.semantic.badge.errorText;
 
   return (
-    <View
-      style={[
-        styles.resultBanner,
-        ELEVATION_STYLES.card,
-        {
-          backgroundColor: theme.semantic.bg.surface,
-          borderColor: statusColor,
-        },
-      ]}>
-      <View
-        style={[
-          styles.resultIconCircle,
-          {
-            backgroundColor: badgeBg,
-            borderColor: theme.semantic.border.hairline,
-          },
-        ]}>
+    <Animated.View
+      entering={FadeInDown.duration(240).easing(Easing.out(Easing.cubic))}
+      style={styles.resultBanner}>
+      <View style={styles.resultTitleRow}>
         <Ionicons
-          name={isSuccess ? 'checkmark-circle' : 'close-circle'}
-          size={24}
+          name={isSuccess ? 'trophy' : 'heart-dislike'}
+          size={20}
           color={statusColor}
         />
-      </View>
-
-      <View style={styles.resultTextCol}>
-        <View style={styles.resultTitleRow}>
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.resultTitle,
-              {
-                color: theme.semantic.text.primary,
-                fontFamily: theme.semantic.typography.titleFamily,
-                fontWeight: theme.semantic.typography.titleWeight,
-              },
-            ]}>
-            {title}
-          </Text>
-          <Badge
-            label={`${correctCount}/${totalCount}`}
-            variant={isSuccess ? 'success' : 'error'}
-          />
-        </View>
         <Text
           numberOfLines={2}
           style={[
-            styles.resultSubtitle,
+            styles.resultTitle,
             {
-              color: theme.semantic.text.secondary,
-              fontFamily: theme.semantic.typography.bodyFamily,
-              fontWeight: theme.semantic.typography.bodyWeight,
+              color: titleColor,
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
             },
           ]}>
-          {subtitle}
+          {`${title} · ${correctCount}/${totalCount}`}
         </Text>
       </View>
-    </View>
+
+      <Text
+        numberOfLines={2}
+        style={[
+          styles.resultSubtitle,
+          {
+            color: theme.semantic.text.secondary,
+            fontFamily: theme.semantic.typography.numberFamily,
+          },
+        ]}>
+        {subtitle}
+      </Text>
+
+      {isSuccess && streak > 0 && streakLabel ? (
+        <View style={styles.resultMetaRow}>
+          <Ionicons name="flame" size={14} color={theme.semantic.badge.warningText} />
+          <Text
+            style={[
+              styles.resultStreakText,
+              {
+                color: theme.semantic.badge.warningText,
+                fontFamily: theme.semantic.typography.bodyFamily,
+              },
+            ]}>
+            {streakLabel}
+          </Text>
+        </View>
+      ) : null}
+    </Animated.View>
   );
 }

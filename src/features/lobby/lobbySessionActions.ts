@@ -3,16 +3,21 @@ import {
   addRemotePlayer,
   removeRemotePlayer,
   toggleRemotePlayerReady,
+  updateRemoteLobbyGame,
   updateRemoteLobbySettings,
 } from '@/src/features/lobby/firebaseRealtime';
 import {
+  LOBBY_SETTINGS_KEYS,
+  getDefaultLobbyGameSettings,
   normalizeLobbyGameSettings,
   resolveAllowLocalPlayers,
 } from '@/src/features/lobby/gameSettings';
+import { doesLobbyGameSupportOnlineSync } from '@/src/features/lobby/lobbyGameMeta';
 import {
   clearStoredRemoteSessionContext,
   getStoredPreferredNickname,
   persistPreferredNickname,
+  persistRemoteSessionContext,
 } from '@/src/features/lobby/lobbyPersistenceService';
 import {
   clearRemoteSubscriptions,
@@ -94,16 +99,11 @@ export const buildLobbySessionActions = (
   joinRemoteSession: (roomCode, options) => joinRemoteSessionFlow(set, get, roomCode, options),
   updateGameSettings: (nextSettings) => {
     const lobby = get().lobby;
-
-    if (!lobby) {
-      return;
-    }
+    if (!lobby) return;
 
     const sanitizedPatch = Object.entries(nextSettings).reduce<LobbyGameSettings>(
       (accumulator, [key, value]) => {
-        if (value !== undefined) {
-          accumulator[key] = value;
-        }
+        if (value !== undefined) accumulator[key] = value;
         return accumulator;
       },
       {}
@@ -111,19 +111,13 @@ export const buildLobbySessionActions = (
 
     const mergedSettings = normalizeLobbyGameSettings(
       lobby.gameId,
-      {
-        ...lobby.gameSettings,
-        ...sanitizedPatch,
-      },
+      { ...lobby.gameSettings, ...sanitizedPatch },
       countPlayers(lobby)
     );
 
     if (lobby.mode === 'remote') {
       const session = getRemoteSessionContext();
-      if (!session || !isLocalDeviceHost(lobby)) {
-        return;
-      }
-
+      if (!session || !isLocalDeviceHost(lobby)) return;
       executeRemoteAction(
         () => updateRemoteLobbySettings(session.roomCode, mergedSettings),
         'Falha ao atualizar configurações da sala.',
@@ -133,21 +127,67 @@ export const buildLobbySessionActions = (
       return;
     }
 
+    set((state) =>
+      state.lobby
+        ? { ...state, lobby: normalizeLobbyWithCurrentPlayers({ ...state.lobby, gameSettings: mergedSettings }) }
+        : state
+    );
+  },
+  scheduleRemoteStart: (startAt) => scheduleRemoteStartFlow(set, get, startAt),
+  switchLobbyGame: (gameId) => {
+    const lobby = get().lobby;
+    if (!lobby || lobby.gameId === gameId) {
+      return;
+    }
+
+    const totalPlayers = countPlayers(lobby);
+    const mergedSettings = normalizeLobbyGameSettings(
+      gameId,
+      {
+        ...getDefaultLobbyGameSettings(gameId, totalPlayers),
+        [LOBBY_SETTINGS_KEYS.allowLocalPlayers]: lobby.gameSettings[LOBBY_SETTINGS_KEYS.allowLocalPlayers],
+        [LOBBY_SETTINGS_KEYS.actionAuthorityMode]: lobby.gameSettings[LOBBY_SETTINGS_KEYS.actionAuthorityMode],
+      },
+      totalPlayers
+    );
+
+    if (lobby.mode === 'remote') {
+      const session = getRemoteSessionContext();
+      if (!session || !isLocalDeviceHost(lobby)) return;
+      const connectedDevicesCount = lobby.devices.filter((device) => device.isConnected).length;
+      const isOnlineOnlyOrMultiDevice =
+        !resolveAllowLocalPlayers(lobby.gameSettings) || connectedDevicesCount > 1;
+      if (isOnlineOnlyOrMultiDevice && !doesLobbyGameSupportOnlineSync(gameId)) {
+        setRealtimeError(set, 'Este jogo está disponível apenas no modo presencial (1 celular).');
+        return;
+      }
+
+      executeRemoteAction(
+        () => updateRemoteLobbyGame(session.roomCode, gameId, mergedSettings),
+        'Falha ao trocar o jogo da sala.',
+        (message) => setRealtimeError(set, message),
+        { maxAttempts: 3 }
+      );
+      void persistRemoteSessionContext({ ...session, gameId }).catch(() => undefined);
+      return;
+    }
+
     set((state) => {
       if (!state.lobby) {
         return state;
       }
-
       return {
         ...state,
+        selectedGameId: gameId,
         lobby: normalizeLobbyWithCurrentPlayers({
           ...state.lobby,
+          gameId,
           gameSettings: mergedSettings,
+          startAt: null,
         }),
       };
     });
   },
-  scheduleRemoteStart: (startAt) => scheduleRemoteStartFlow(set, get, startAt),
   clearRemoteStart: () => clearRemoteStartFlow(set, get),
   addPlayerToSelectedDevice: (name) => {
     const lobby = get().lobby;

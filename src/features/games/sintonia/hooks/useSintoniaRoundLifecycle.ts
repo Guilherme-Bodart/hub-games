@@ -1,14 +1,16 @@
-import { Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect } from 'react';
+import { Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect, useRef } from 'react';
 
 import {
   createDevicesReadyMap,
   createHiddenRevealMap,
   createSintoniaRound,
+  pickSintoniaTheme,
 } from '@/src/features/games/sintonia/logic';
 import {
   initializeRemoteSintoniaRound,
   remoteSintoniaStateExists,
   subscribeRemoteSintoniaState,
+  updateRemoteSintoniaTheme,
 } from '@/src/features/games/sintonia/realtime';
 import {
   SintoniaPhase,
@@ -18,6 +20,7 @@ import {
 } from '@/src/features/games/sintonia/types';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import { Locale } from '@/src/i18n/types';
+import { triggerGameFeedback } from '@/src/ui/feedback';
 
 type UseSintoniaRoundLifecycleParams = {
   lobby: GameRuntimeScreenProps['lobby'];
@@ -26,8 +29,10 @@ type UseSintoniaRoundLifecycleParams = {
   canControlCriticalActions: boolean;
   roomCode: string;
   localDeviceId: string;
+  streak: number;
   clearTimers: () => void;
   latestLobbyRef: MutableRefObject<GameRuntimeScreenProps['lobby']>;
+  localOrderLockUntilRef: MutableRefObject<number>;
   isMountedRef: MutableRefObject<boolean>;
   hasBootstrappedRemoteRoundRef: MutableRefObject<boolean>;
   setRound: Dispatch<SetStateAction<SintoniaRound | null>>;
@@ -39,6 +44,7 @@ type UseSintoniaRoundLifecycleParams = {
   setDevicesReadyById: Dispatch<SetStateAction<Record<string, boolean>>>;
   setActiveSecretPlayerId: Dispatch<SetStateAction<string | null>>;
   setRoundError: Dispatch<SetStateAction<boolean>>;
+  setStreak: Dispatch<SetStateAction<number>>;
 };
 
 export function useSintoniaRoundLifecycle({
@@ -48,8 +54,10 @@ export function useSintoniaRoundLifecycle({
   canControlCriticalActions,
   roomCode,
   localDeviceId,
+  streak,
   clearTimers,
   latestLobbyRef,
+  localOrderLockUntilRef,
   isMountedRef,
   hasBootstrappedRemoteRoundRef,
   setRound,
@@ -61,16 +69,35 @@ export function useSintoniaRoundLifecycle({
   setDevicesReadyById,
   setActiveSecretPlayerId,
   setRoundError,
+  setStreak,
 }: UseSintoniaRoundLifecycleParams) {
+  const usedThemesRef = useRef<string[]>([]);
+  const streakRef = useRef(streak);
+  const didInitLocalRef = useRef(false);
+
+  useEffect(() => {
+    streakRef.current = streak;
+  }, [streak]);
+
   useEffect(() => {
     latestLobbyRef.current = lobby;
   }, [latestLobbyRef, lobby]);
 
+  const recordUsedTheme = useCallback((prompt: string) => {
+    if (!usedThemesRef.current.includes(prompt)) {
+      usedThemesRef.current = [...usedThemesRef.current, prompt];
+    }
+  }, []);
+
   const initializeRound = useCallback(() => {
     clearTimers();
-
     try {
-      const nextRound = createSintoniaRound({ lobby, locale });
+      const nextRound = createSintoniaRound({
+        lobby: latestLobbyRef.current,
+        locale,
+        excludeThemes: usedThemesRef.current,
+      });
+      recordUsedTheme(nextRound.theme);
       setRound(nextRound);
       setOrderedPlayerIds(nextRound.initialOrder);
       setRevealedById(createHiddenRevealMap(nextRound.players));
@@ -86,14 +113,15 @@ export function useSintoniaRoundLifecycle({
     }
   }, [
     clearTimers,
-    lobby,
+    latestLobbyRef,
     locale,
+    recordUsedTheme,
     setActiveSecretPlayerId,
+    setDevicesReadyById,
     setOrderedPlayerIds,
     setPhase,
     setRevealedById,
     setRevealedCount,
-    setDevicesReadyById,
     setRound,
     setRoundError,
     setRoundResult,
@@ -101,14 +129,14 @@ export function useSintoniaRoundLifecycle({
 
   useEffect(() => {
     isMountedRef.current = true;
-
-    if (!isRemoteRealtime) {
+    if (!isRemoteRealtime && !didInitLocalRef.current) {
+      didInitLocalRef.current = true;
       initializeRound();
       hasBootstrappedRemoteRoundRef.current = false;
     }
-
     return () => {
       isMountedRef.current = false;
+      didInitLocalRef.current = false;
       clearTimers();
     };
   }, [clearTimers, hasBootstrappedRemoteRoundRef, initializeRound, isMountedRef, isRemoteRealtime]);
@@ -119,7 +147,6 @@ export function useSintoniaRoundLifecycle({
     }
 
     hasBootstrappedRemoteRoundRef.current = true;
-
     try {
       const alreadyExists = await remoteSintoniaStateExists(roomCode);
       if (alreadyExists) {
@@ -129,9 +156,10 @@ export function useSintoniaRoundLifecycle({
       const nextRound = createSintoniaRound({
         lobby: latestLobbyRef.current,
         locale,
+        excludeThemes: usedThemesRef.current,
       });
-
-      await initializeRemoteSintoniaRound(roomCode, nextRound, localDeviceId);
+      recordUsedTheme(nextRound.theme);
+      await initializeRemoteSintoniaRound(roomCode, nextRound, localDeviceId, streakRef.current);
     } catch {
       hasBootstrappedRemoteRoundRef.current = false;
     }
@@ -142,8 +170,8 @@ export function useSintoniaRoundLifecycle({
     latestLobbyRef,
     locale,
     localDeviceId,
+    recordUsedTheme,
     roomCode,
-    setRoundError,
   ]);
 
   useEffect(() => {
@@ -151,7 +179,7 @@ export function useSintoniaRoundLifecycle({
       return;
     }
 
-    const unsubscribe = subscribeRemoteSintoniaState({
+    return subscribeRemoteSintoniaState({
       roomCode,
       localDeviceId,
       onState: (remoteState) => {
@@ -159,37 +187,54 @@ export function useSintoniaRoundLifecycle({
           void initializeRemoteRoundIfNeeded();
           return;
         }
-
-        setRound(remoteState.round);
+        recordUsedTheme(remoteState.round.theme);
+        setRound((prev) =>
+          prev &&
+          prev.id === remoteState.round.id &&
+          prev.theme === remoteState.round.theme &&
+          prev.themeScaleLow === remoteState.round.themeScaleLow &&
+          prev.themeScaleHigh === remoteState.round.themeScaleHigh
+            ? prev
+            : remoteState.round
+        );
         setPhase(remoteState.phase);
         setRoundResult(remoteState.roundResult);
-        setOrderedPlayerIds(remoteState.orderedPlayerIds);
+        const isLockedSelfEcho =
+          remoteState.phase === 'ordering' &&
+          remoteState.updatedByDeviceId === localDeviceId &&
+          Date.now() < localOrderLockUntilRef.current;
+        if (!isLockedSelfEcho) {
+          setOrderedPlayerIds((prev) =>
+            prev.length === remoteState.orderedPlayerIds.length &&
+            prev.every((id, i) => id === remoteState.orderedPlayerIds[i])
+              ? prev
+              : remoteState.orderedPlayerIds
+          );
+        }
         setRevealedById(remoteState.revealedById);
         setRevealedCount(remoteState.revealedCount);
         setDevicesReadyById(remoteState.devicesReadyById);
+        setStreak(remoteState.streak);
         setRoundError(false);
       },
-      onError: () => {
-        // Keep remote flow alive; realtime errors are surfaced in UI without forcing fallback state.
-      },
+      onError: () => undefined,
     });
-
-    return () => {
-      unsubscribe();
-    };
   }, [
     initializeRemoteRoundIfNeeded,
     isRemoteRealtime,
     localDeviceId,
+    localOrderLockUntilRef,
+    recordUsedTheme,
     roomCode,
+    setDevicesReadyById,
     setOrderedPlayerIds,
     setPhase,
     setRevealedById,
     setRevealedCount,
-    setDevicesReadyById,
     setRound,
     setRoundError,
     setRoundResult,
+    setStreak,
   ]);
 
   const startNewRound = useCallback(async () => {
@@ -197,7 +242,6 @@ export function useSintoniaRoundLifecycle({
       initializeRound();
       return;
     }
-
     if (!canControlCriticalActions) {
       return;
     }
@@ -206,10 +250,13 @@ export function useSintoniaRoundLifecycle({
       const nextRound = createSintoniaRound({
         lobby: latestLobbyRef.current,
         locale,
+        excludeThemes: usedThemesRef.current,
       });
-
-      await initializeRemoteSintoniaRound(roomCode, nextRound, localDeviceId);
-    } catch {}
+      recordUsedTheme(nextRound.theme);
+      await initializeRemoteSintoniaRound(roomCode, nextRound, localDeviceId, streakRef.current);
+    } catch {
+      // Keep current state intact if remote creation fails.
+    }
   }, [
     canControlCriticalActions,
     initializeRound,
@@ -217,14 +264,47 @@ export function useSintoniaRoundLifecycle({
     latestLobbyRef,
     locale,
     localDeviceId,
+    recordUsedTheme,
     roomCode,
   ]);
+
+  const rerollTheme = useCallback(async () => {
+    if (isRemoteRealtime && !canControlCriticalActions) {
+      return;
+    }
+    const nextTheme = pickSintoniaTheme(locale, usedThemesRef.current);
+    recordUsedTheme(nextTheme.prompt);
+    triggerGameFeedback('confirm');
+
+    setRound((current) =>
+      current
+        ? {
+            ...current,
+            theme: nextTheme.prompt,
+            themeScaleLow: nextTheme.lowLabel,
+            themeScaleHigh: nextTheme.highLabel,
+          }
+        : current
+    );
+
+    if (isRemoteRealtime) {
+      try {
+        await updateRemoteSintoniaTheme(
+          roomCode,
+          nextTheme.prompt,
+          nextTheme.lowLabel,
+          nextTheme.highLabel,
+          localDeviceId
+        );
+      } catch {
+        // Subscription will restore authoritative state if needed.
+      }
+    }
+  }, [canControlCriticalActions, isRemoteRealtime, locale, localDeviceId, recordUsedTheme, roomCode, setRound]);
 
   return {
     initializeRound,
     startNewRound,
+    rerollTheme,
   };
 }
-
-
-

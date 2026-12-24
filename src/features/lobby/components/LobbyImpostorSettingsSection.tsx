@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { LobbyPanelCopy } from '@/src/features/lobby/lobby.types';
 import { styles } from '@/src/features/lobby/styles/lobbyStyles';
 import { useI18n } from '@/src/i18n';
 import { type GameAccentPalette, useTheme } from '@/src/theme';
+import { IconCircleButton, SegmentedPillControl } from '@/src/ui/atoms';
 
 type LobbyImpostorSettingsSectionProps = {
   panelCopy: LobbyPanelCopy;
@@ -52,43 +53,6 @@ export function LobbyImpostorSettingsSection({
     },
   ];
 
-  const renderToggle = (
-    key: string,
-    label: string,
-    a11yLabel: string,
-    isActive: boolean,
-    isDisabled: boolean,
-    onPress: () => void
-  ) => (
-    <Pressable
-      key={key}
-      accessibilityRole="button"
-      accessibilityLabel={a11yLabel}
-      accessibilityState={{ disabled: isDisabled, selected: isActive }}
-      disabled={isDisabled}
-      onPress={onPress}
-      style={[
-        styles.settingsToggle,
-        {
-          borderColor: isActive ? gameAccent.primary : theme.semantic.border.hairline,
-          backgroundColor: isActive ? gameAccent.primary : theme.semantic.bg.subtle,
-          opacity: isDisabled ? 0.4 : 1,
-        },
-      ]}>
-      <Text
-        style={[
-          styles.settingsToggleText,
-          {
-            color: isActive ? gameAccent.textOnPrimary : theme.semantic.text.primary,
-            fontFamily: theme.semantic.typography.titleFamily,
-            fontWeight: theme.semantic.typography.titleWeight,
-          },
-        ]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-
   return (
     <>
       <View
@@ -97,57 +61,38 @@ export function LobbyImpostorSettingsSection({
 
       <View style={styles.settingsSection}>
         <Text style={labelStyle}>{panelCopy.impostorMode}</Text>
-        <View style={styles.settingsToggleRow}>
-          {renderToggle(
-            'imp-words',
-            panelCopy.words,
-            panelCopy.words,
-            impostorContentMode === 'words',
-            !isSettingsEditable,
-            () => onSetImpostorContentMode('words')
-          )}
-          {renderToggle(
-            'imp-questions',
-            panelCopy.questions,
-            panelCopy.questions,
-            impostorContentMode === 'questions',
-            !isSettingsEditable,
-            () => onSetImpostorContentMode('questions')
-          )}
-        </View>
+        <SegmentedPillControl
+          accentColor={gameAccent.primary}
+          accentTextColor={gameAccent.textOnPrimary}
+          options={[
+            {
+              key: 'words',
+              label: panelCopy.words,
+              selected: impostorContentMode === 'words',
+              disabled: !isSettingsEditable,
+            },
+            {
+              key: 'questions',
+              label: panelCopy.questions,
+              selected: impostorContentMode === 'questions',
+              disabled: !isSettingsEditable,
+            },
+          ]}
+          onSelect={(key) => onSetImpostorContentMode(key === 'words' ? 'words' : 'questions')}
+        />
       </View>
 
       <View style={styles.settingsStepperRow}>
         <Text style={labelStyle}>{panelCopy.roundPlayers}</Text>
         <View style={styles.stepperControls}>
-          <Pressable
-            accessibilityRole="button"
+          <IconCircleButton
+            icon="remove"
             accessibilityLabel={`${decreaseLabelPrefix} ${panelCopy.roundPlayers}`}
-            accessibilityState={{
-              disabled: !isSettingsEditable || impostorTargetPlayers <= minimumPlayers,
-            }}
             disabled={!isSettingsEditable || impostorTargetPlayers <= minimumPlayers}
             onPress={() => onSetImpostorTargetPlayers(impostorTargetPlayers - 1)}
-            style={[
-              styles.stepperButton,
-              {
-                borderColor: theme.semantic.border.hairline,
-                backgroundColor: theme.semantic.bg.subtle,
-                opacity: isSettingsEditable && impostorTargetPlayers > minimumPlayers ? 1 : 0.4,
-              },
-            ]}>
-            <Text
-              style={[
-                styles.stepperButtonText,
-                {
-                  color: theme.semantic.text.primary,
-                  fontFamily: theme.semantic.typography.numberFamily,
-                  fontWeight: theme.semantic.typography.numberWeight,
-                },
-              ]}>
-              -
-            </Text>
-          </Pressable>
+            size={44}
+            iconSize={20}
+          />
           <Text
             style={[
               styles.stepperValue,
@@ -159,68 +104,52 @@ export function LobbyImpostorSettingsSection({
             ]}>
             {impostorTargetPlayers}
           </Text>
-          <Pressable
-            accessibilityRole="button"
+          <IconCircleButton
+            icon="add"
             accessibilityLabel={`${increaseLabelPrefix} ${panelCopy.roundPlayers}`}
-            accessibilityState={{
-              disabled: !isSettingsEditable || impostorTargetPlayers >= maximumPlayers,
-            }}
             disabled={!isSettingsEditable || impostorTargetPlayers >= maximumPlayers}
             onPress={() => onSetImpostorTargetPlayers(impostorTargetPlayers + 1)}
-            style={[
-              styles.stepperButton,
-              {
-                borderColor: theme.semantic.border.hairline,
-                backgroundColor: theme.semantic.bg.subtle,
-                opacity: isSettingsEditable && impostorTargetPlayers < maximumPlayers ? 1 : 0.4,
-              },
-            ]}>
-            <Text
-              style={[
-                styles.stepperButtonText,
-                {
-                  color: theme.semantic.text.primary,
-                  fontFamily: theme.semantic.typography.numberFamily,
-                  fontWeight: theme.semantic.typography.numberWeight,
-                },
-              ]}>
-              +
-            </Text>
-          </Pressable>
+            size={44}
+            iconSize={20}
+          />
         </View>
       </View>
 
       <View style={styles.settingsSection}>
         <Text style={labelStyle}>{panelCopy.impostors}</Text>
-        <View style={styles.settingsToggleRow}>
-          {([1, 2] as const).map((optionValue) => {
-            const isDisabled = !isSettingsEditable || (optionValue === 2 && totalPlayers < 7);
-            return renderToggle(
-              `imp-${optionValue}`,
-              `${optionValue}`,
-              `${optionValue} ${panelCopy.impostors}`,
-              impostorCount === optionValue,
-              isDisabled,
-              () => onSetImpostorCount(optionValue)
-            );
-          })}
-        </View>
+        <SegmentedPillControl
+          accentColor={gameAccent.primary}
+          accentTextColor={gameAccent.textOnPrimary}
+          options={([1, 2] as const).map((optionValue) => ({
+            key: String(optionValue),
+            label: `${optionValue}`,
+            accessibilityLabel: `${optionValue} ${panelCopy.impostors}`,
+            selected: impostorCount === optionValue,
+            disabled: !isSettingsEditable || (optionValue === 2 && totalPlayers < 7),
+          }))}
+          onSelect={(key) => onSetImpostorCount(key === '2' ? 2 : 1)}
+        />
       </View>
 
       <View style={styles.settingsSection}>
         <Text style={labelStyle}>{panelCopy.clueTimer}</Text>
-        <View style={styles.settingsToggleRow}>
-          {([10, 20, 30] as const).map((optionValue) =>
-            renderToggle(
-              `imp-timer-${optionValue}`,
-              `${optionValue}${panelCopy.secondsShort}`,
-              `${optionValue}${panelCopy.secondsShort} ${panelCopy.clueTimer}`,
-              impostorClueTurnSeconds === optionValue,
-              !isSettingsEditable,
-              () => onSetImpostorClueTurnSeconds(optionValue)
-            )
-          )}
-        </View>
+        <SegmentedPillControl
+          accentColor={gameAccent.primary}
+          accentTextColor={gameAccent.textOnPrimary}
+          options={([10, 20, 30] as const).map((optionValue) => ({
+            key: String(optionValue),
+            label: `${optionValue}${panelCopy.secondsShort}`,
+            accessibilityLabel: `${optionValue}${panelCopy.secondsShort} ${panelCopy.clueTimer}`,
+            selected: impostorClueTurnSeconds === optionValue,
+            disabled: !isSettingsEditable,
+          }))}
+          onSelect={(key) => {
+            const parsed = Number(key);
+            if (parsed === 10 || parsed === 20 || parsed === 30) {
+              onSetImpostorClueTurnSeconds(parsed);
+            }
+          }}
+        />
       </View>
     </>
   );

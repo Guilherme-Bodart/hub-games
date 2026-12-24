@@ -3,10 +3,9 @@ import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from 'react'
 import {
   subscribeRemoteImpostorState,
 } from '@/src/features/games/impostor/realtime';
+import { REVEAL_CARD_DEFAULT_HOLD_MS } from '@/src/features/games/shared/reveal-card';
 import { ImpostorRound } from '@/src/features/games/impostor/types';
 import { triggerGameFeedback } from '@/src/ui/feedback';
-
-const REVEAL_HOLD_DELAY_MS = 220;
 
 type UseImpostorRoundEffectsParams = {
   isRemote: boolean;
@@ -187,7 +186,7 @@ export function useImpostorRoundEffects({
         if (stage === 1) {
           clearInterval(rouletteInterval);
         }
-      }, stage * 1000);
+      }, stage * 450);
       timeouts.push(timeout);
     }
 
@@ -235,7 +234,7 @@ export function useImpostorRoundEffects({
     }
 
     previousRevealedIdRef.current = heldRevealId;
-    triggerGameFeedback('reveal');
+    triggerGameFeedback('reveal', { haptics: false });
   }, [heldRevealId]);
 
   useEffect(() => {
@@ -279,7 +278,7 @@ export function useImpostorRoundEffects({
 
       revealHoldTimeoutRef.current = setTimeout(() => {
         setHeldRevealId(playerId);
-      }, REVEAL_HOLD_DELAY_MS);
+      }, REVEAL_CARD_DEFAULT_HOLD_MS);
     },
     [setHeldRevealId]
   );

@@ -1,7 +1,7 @@
 import { Image, ImageSourcePropType } from 'react-native';
 
 import { gameCatalog } from '@/src/features/catalog';
-import { GENERATED_AVATAR_ASSETS } from '@/src/features/lobby/avatarCatalog.generated';
+import { AVATAR_ASSETS } from '@/src/shared/avatars';
 import { preloadSfxCues } from '@/src/ui/audio';
 import { SfxCueId } from '@/src/ui/audio';
 
@@ -41,7 +41,6 @@ const getCatalogCoverAssets = (): ImageSourcePropType[] =>
     .map((game) => game.coverImage)
     .filter((cover): cover is ImageSourcePropType => Boolean(cover));
 
-// The project does not yet bundle SFX assets; these cue ids are reserved for the audio stage.
 export const CRITICAL_SFX_CUES = [
   'sfx_reveal',
   'sfx_submit',
@@ -55,7 +54,7 @@ export const CRITICAL_SFX_CUES = [
 
 export const preloadWarmBootAssets = async (): Promise<void> => {
   const imageSources: ImageSourcePropType[] = [
-    ...GENERATED_AVATAR_ASSETS,
+    ...AVATAR_ASSETS,
     ...getCatalogCoverAssets(),
   ];
 

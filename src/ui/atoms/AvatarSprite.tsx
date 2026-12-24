@@ -1,6 +1,6 @@
 ﻿import { Image, ImageStyle, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { resolveAvatarAsset } from '@/src/features/lobby/avatarCatalog';
+import { resolveAvatarAsset } from '@/src/shared/avatars';
 
 type AvatarSpriteProps = {
   avatarId: number;

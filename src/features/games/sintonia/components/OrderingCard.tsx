@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ComponentProps, memo } from 'react';
+import { memo } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { Layout } from 'react-native-reanimated';
+import Animated, { Easing, Layout } from 'react-native-reanimated';
 
 import { useOrderingCardDrag } from '@/src/features/games/sintonia/hooks/useOrderingCardDrag';
 import { styles } from '@/src/features/games/sintonia/styles/sintoniaStyles';
 import { SintoniaPlayer, SintoniaRevealFeedback } from '@/src/features/games/sintonia/types';
 import { ELEVATION_STYLES, getGameAccent, useTheme } from '@/src/theme';
+import { withAlpha } from '@/src/theme/utils';
 import { AvatarSprite } from '@/src/ui/atoms';
 
 type OrderingCardProps = {
@@ -14,147 +15,41 @@ type OrderingCardProps = {
   player: SintoniaPlayer;
   revealFeedback: SintoniaRevealFeedback;
   isDragEnabled: boolean;
-  onDrop: (playerId: string, dragX: number, dragY: number) => boolean;
+  isSelected: boolean;
+  isDropTarget: boolean;
+  hiddenNumberLabel: string;
+  selectedForSwapLabel: string;
+  onTap: (playerId: string) => void;
+  onDragPreview: (playerId: string, dragY: number) => void;
+  onDrop: (playerId: string, dragY: number) => boolean;
   onDragStateChange?: (dragging: boolean) => void;
   onMeasure?: (layout: { width: number; height: number }) => void;
-  columns: number;
-  compact: boolean;
-  hiddenNumberLabel: string;
 };
-
-type CardFaceProps = {
-  index: number;
-  player: SintoniaPlayer;
-  isDragEnabled: boolean;
-  isRevealedFace: boolean;
-  isCorrect: boolean;
-  isIncorrect: boolean;
-  borderColor: string;
-  hiddenNumberLabel: string;
-  animatedStyle: ComponentProps<typeof Animated.View>['style'];
-};
-
-function OrderingCardFace({
-  index,
-  player,
-  isDragEnabled,
-  isRevealedFace,
-  isCorrect,
-  isIncorrect,
-  borderColor,
-  hiddenNumberLabel,
-  animatedStyle,
-}: CardFaceProps) {
-  const { theme } = useTheme();
-  const accent = getGameAccent('sintonia');
-  const { typography, badge, status, border, bg, text } = theme.semantic;
-
-  const badgeBg = isRevealedFace
-    ? isCorrect
-      ? badge.successBg
-      : isIncorrect
-        ? badge.errorBg
-        : accent.tint
-    : accent.tint;
-  const badgeText = isRevealedFace
-    ? isCorrect
-      ? badge.successText
-      : isIncorrect
-        ? badge.errorText
-        : accent.primary
-    : accent.primary;
-
-  return (
-    <Animated.View
-      style={[
-        styles.flipFace,
-        ELEVATION_STYLES.card,
-        isRevealedFace ? styles.flipBackFace : null,
-        { backgroundColor: bg.surface, borderColor },
-        animatedStyle,
-      ]}>
-      <View style={styles.cornerBadgeWrap}>
-        <View style={[styles.orderBadge, { backgroundColor: badgeBg, borderColor: border.hairline }]}>
-          <Text
-            style={[
-              styles.orderBadgeText,
-              { color: badgeText, fontFamily: typography.numberFamily, fontWeight: typography.numberWeight },
-            ]}>
-            {index + 1}
-          </Text>
-        </View>
-        {isDragEnabled ? (
-          <View style={[styles.dragHandleWrap, { borderColor: border.hairline, backgroundColor: bg.subtle }]}>
-            <Ionicons name="move-outline" size={13} color={text.secondary} />
-          </View>
-        ) : null}
-      </View>
-
-      <View style={styles.cardMainRow}>
-        <View
-          style={[
-            styles.avatarWrap,
-            { borderColor: player.isHost ? status.warning : border.hairline, backgroundColor: bg.subtle },
-          ]}>
-          <AvatarSprite avatarId={player.avatarId} size={42} />
-        </View>
-        <View style={styles.cardMeta}>
-          <Text
-            numberOfLines={1}
-            ellipsizeMode="tail"
-            style={[
-              styles.playerName,
-              { color: text.primary, fontFamily: typography.titleFamily, fontWeight: typography.titleWeight },
-            ]}>
-            {player.name}
-          </Text>
-          {isRevealedFace ? (
-            <Text
-              style={[
-                styles.revealedNumber,
-                {
-                  color: isCorrect ? status.success : isIncorrect ? status.error : accent.primary,
-                  fontFamily: typography.numberFamily,
-                  fontWeight: typography.numberWeight,
-                },
-              ]}>
-              {player.secretNumber}
-            </Text>
-          ) : (
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.playerHint,
-                { color: text.secondary, fontFamily: typography.bodyFamily, fontWeight: typography.bodyWeight },
-              ]}>
-              {hiddenNumberLabel}
-            </Text>
-          )}
-        </View>
-      </View>
-    </Animated.View>
-  );
-}
 
 export const OrderingCard = memo(
   function OrderingCard({
-    index,
     player,
     revealFeedback,
     isDragEnabled,
+    isSelected,
+    isDropTarget,
+    hiddenNumberLabel,
+    selectedForSwapLabel,
+    onTap,
+    onDragPreview,
     onDrop,
     onDragStateChange,
     onMeasure,
-    columns,
-    compact,
-    hiddenNumberLabel,
   }: OrderingCardProps) {
     const { theme } = useTheme();
+    const accent = getGameAccent('sintonia');
     const { panHandlers, handleLayout, dragStyle, frontFaceStyle, backFaceStyle } =
       useOrderingCardDrag({
         playerId: player.id,
         revealFeedback,
         isDragEnabled,
+        onTap,
+        onDragPreview,
         onDrop,
         onDragStateChange,
         onMeasure,
@@ -162,60 +57,143 @@ export const OrderingCard = memo(
 
     const isCorrect = revealFeedback === 'correct';
     const isIncorrect = revealFeedback === 'incorrect';
+    const isRevealed = isCorrect || isIncorrect;
+
     const borderColor = isCorrect
-      ? theme.semantic.status.success
+      ? withAlpha(theme.semantic.status.success, 0.42)
       : isIncorrect
-        ? theme.semantic.status.error
-        : player.isHost
-          ? theme.semantic.status.warning
+        ? withAlpha(theme.semantic.status.error, 0.38)
+        : isSelected || isDropTarget
+          ? accent.primary
           : theme.semantic.border.hairline;
 
-    const cardWidth =
-      columns === 1 ? '100%' : columns === 2 ? '48.2%' : columns === 3 ? '31.6%' : '23.8%';
+    const cardBg = isCorrect
+      ? theme.semantic.badge.successBg
+      : isIncorrect
+        ? theme.semantic.badge.errorBg
+        : isSelected
+          ? accent.tint
+          : theme.semantic.bg.surface;
+
+    const avatarBorderColor = isCorrect
+      ? withAlpha(theme.semantic.status.success, 0.6)
+      : isIncorrect
+        ? withAlpha(theme.semantic.status.error, 0.55)
+        : theme.semantic.border.hairline;
+
+    const nameColor = isCorrect
+      ? theme.semantic.badge.successText
+      : isIncorrect
+        ? theme.semantic.badge.errorText
+        : theme.semantic.text.primary;
+
+    const statusAccent = isCorrect ? theme.semantic.status.success : theme.semantic.status.error;
+
+    const renderRow = (showNumber: boolean) => (
+      <View style={styles.cardMainRow}>
+        <View style={[styles.orderingAvatarRing, { borderColor: avatarBorderColor }]}>
+          <AvatarSprite avatarId={player.avatarId} size={34} />
+        </View>
+
+        <View style={styles.cardMeta}>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              styles.playerName,
+              {
+                color: nameColor,
+                fontFamily: theme.semantic.typography.titleFamily,
+                fontWeight: theme.semantic.typography.titleWeight,
+              },
+            ]}>
+            {player.name}
+          </Text>
+          {!showNumber && isSelected ? (
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.playerHint,
+                {
+                  color: accent.primary,
+                  fontFamily: theme.semantic.typography.bodyFamily,
+                },
+              ]}>
+              {selectedForSwapLabel}
+            </Text>
+          ) : !showNumber && hiddenNumberLabel ? (
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.playerHint,
+                {
+                  color: theme.semantic.text.muted,
+                  fontFamily: theme.semantic.typography.bodyFamily,
+                },
+              ]}>
+              {hiddenNumberLabel}
+            </Text>
+          ) : null}
+        </View>
+
+        {showNumber ? (
+          <View style={styles.revealedRightRow}>
+            <Text
+              style={[
+                styles.revealedNumber,
+                {
+                  color: statusAccent,
+                  fontFamily: theme.semantic.typography.numberFamily,
+                },
+              ]}>
+              {player.secretNumber}
+            </Text>
+            <View style={[styles.revealedStatusCircle, { backgroundColor: statusAccent }]}>
+              <Ionicons
+                name={isCorrect ? 'checkmark' : 'close'}
+                size={15}
+                color="#FFFFFF"
+              />
+            </View>
+          </View>
+        ) : isDragEnabled ? (
+          <Ionicons name="reorder-two-outline" size={22} color={theme.semantic.text.muted} />
+        ) : null}
+      </View>
+    );
 
     return (
       <Animated.View
-        layout={Layout.springify().damping(18).stiffness(170)}
+        layout={Layout.duration(190).easing(Easing.out(Easing.cubic))}
         onLayout={handleLayout}
-        style={[styles.orderingCard, { width: cardWidth, minHeight: compact ? 84 : 78 }, dragStyle]}
+        style={[
+          styles.orderingCard,
+          ELEVATION_STYLES.card,
+          { borderColor, backgroundColor: cardBg },
+          dragStyle,
+        ]}
         {...panHandlers}>
-        <View style={styles.flipShell}>
-          <OrderingCardFace
-            index={index}
-            player={player}
-            isDragEnabled={isDragEnabled}
-            isRevealedFace={false}
-            isCorrect={isCorrect}
-            isIncorrect={isIncorrect}
-            borderColor={borderColor}
-            hiddenNumberLabel={hiddenNumberLabel}
-            animatedStyle={frontFaceStyle}
-          />
-          <OrderingCardFace
-            index={index}
-            player={player}
-            isDragEnabled={isDragEnabled}
-            isRevealedFace
-            isCorrect={isCorrect}
-            isIncorrect={isIncorrect}
-            borderColor={borderColor}
-            hiddenNumberLabel={hiddenNumberLabel}
-            animatedStyle={backFaceStyle}
-          />
-        </View>
+        <Animated.View style={[styles.flipFace, frontFaceStyle]}>
+          {renderRow(false)}
+        </Animated.View>
+        {isRevealed ? (
+          <Animated.View style={[styles.flipFace, styles.flipBackFace, backFaceStyle]}>
+            {renderRow(true)}
+          </Animated.View>
+        ) : null}
       </Animated.View>
     );
   },
-  (prevProps, nextProps) =>
-    prevProps.index === nextProps.index &&
-    prevProps.player.id === nextProps.player.id &&
-    prevProps.player.name === nextProps.player.name &&
-    prevProps.player.avatarId === nextProps.player.avatarId &&
-    prevProps.player.secretNumber === nextProps.player.secretNumber &&
-    prevProps.player.isHost === nextProps.player.isHost &&
-    prevProps.revealFeedback === nextProps.revealFeedback &&
-    prevProps.isDragEnabled === nextProps.isDragEnabled &&
-    prevProps.columns === nextProps.columns &&
-    prevProps.compact === nextProps.compact &&
-    prevProps.hiddenNumberLabel === nextProps.hiddenNumberLabel
+  (prev, next) =>
+    prev.index === next.index &&
+    prev.player.id === next.player.id &&
+    prev.player.name === next.player.name &&
+    prev.player.avatarId === next.player.avatarId &&
+    prev.player.secretNumber === next.player.secretNumber &&
+    prev.revealFeedback === next.revealFeedback &&
+    prev.isDragEnabled === next.isDragEnabled &&
+    prev.isSelected === next.isSelected &&
+    prev.isDropTarget === next.isDropTarget &&
+    prev.hiddenNumberLabel === next.hiddenNumberLabel &&
+    prev.selectedForSwapLabel === next.selectedForSwapLabel
 );

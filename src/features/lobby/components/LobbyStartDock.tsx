@@ -26,6 +26,7 @@ export function LobbyStartDock({
         onPress: onStart,
         disabled,
         variant: 'primary',
+        rightIcon: disabled ? undefined : 'arrow-forward',
         color: disabled ? theme.semantic.bg.subtle : gameAccent.primary,
         plinthColor: disabled ? theme.semantic.border.strong : gameAccent.plinth,
         textColor: disabled ? theme.semantic.text.muted : gameAccent.textOnPrimary,

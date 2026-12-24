@@ -10,3 +10,5 @@ export { IconCircleButton } from '@/src/ui/atoms/IconCircleButton';
 export { Input } from '@/src/ui/atoms/Input';
 export { Modal } from '@/src/ui/atoms/Modal';
 export { Screen } from '@/src/ui/atoms/Screen';
+export { SegmentedPillControl } from '@/src/ui/atoms/SegmentedPillControl';
+export type { SegmentedPillOption } from '@/src/ui/atoms/SegmentedPillControl';

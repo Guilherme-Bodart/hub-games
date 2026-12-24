@@ -19,6 +19,7 @@ export type LobbySessionStore = {
   createRemoteSession: (gameId: string, options?: { nickname?: string }) => Promise<void>;
   joinRemoteSession: (roomCode: string, options?: { nickname?: string }) => Promise<void>;
   updateGameSettings: (nextSettings: Partial<LobbyGameSettings>) => void;
+  switchLobbyGame: (gameId: string) => void;
   scheduleRemoteStart: (startAt: number) => Promise<void>;
   clearRemoteStart: () => Promise<void>;
   addPlayerToSelectedDevice: (name: string) => void;

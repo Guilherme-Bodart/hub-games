@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { styles } from '@/src/features/catalog/styles/catalogStyles';
 import type { Locale } from '@/src/i18n';
-import { ELEVATION_STYLES, HUB_DEFAULT_ACCENT, useTheme } from '@/src/theme';
+import { ELEVATION_STYLES, useTheme } from '@/src/theme';
 
 type CatalogJoinBannerProps = {
   locale: Locale;
@@ -17,89 +18,49 @@ export function CatalogJoinBanner({
   onPress,
 }: CatalogJoinBannerProps) {
   const { theme } = useTheme();
-  const title = locale === 'pt' ? 'Entrar com código de sala' : 'Join with room code';
-  const subtitle =
-    locale === 'pt'
-      ? 'Recebeu um código? Entre na sala em segundos'
-      : 'Got a room code? Jump into the party now';
+  const title = locale === 'pt' ? 'Entrar com código' : 'Join with code';
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[
-        styles.joinBannerPlinth,
+      style={({ pressed }) => [
+        styles.joinCapsuleOuter,
         ELEVATION_STYLES.card,
-        { backgroundColor: theme.semantic.button.secondary.plinth },
+        {
+          opacity: pressed ? 0.92 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        },
       ]}>
-      {({ pressed }) => (
-        <View
-          style={[
-            styles.joinBannerFace,
-            {
-              backgroundColor: theme.semantic.bg.surface,
-              borderColor: theme.semantic.border.hairline,
-              transform: [{ translateY: pressed ? 2 : 0 }],
-            },
-          ]}>
-          <View style={styles.joinBannerLeft}>
-            <View
-              style={[
-                styles.joinBannerIconWrap,
-                { backgroundColor: HUB_DEFAULT_ACCENT.tint },
-              ]}>
-              <Ionicons
-                name="keypad-outline"
-                size={22}
-                color={HUB_DEFAULT_ACCENT.primary}
-              />
-            </View>
+      <View style={styles.joinCapsuleInner}>
+        <LinearGradient
+          pointerEvents="none"
+          colors={['#4338CA', '#2A14B4']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
 
-            <View style={styles.joinBannerCopy}>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.joinBannerTitle,
-                  {
-                    color: theme.semantic.text.primary,
-                    fontFamily: theme.semantic.typography.titleFamily,
-                    fontWeight: theme.semantic.typography.titleWeight,
-                  },
-                ]}>
-                {title}
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.joinBannerSubtitle,
-                  {
-                    color: theme.semantic.text.secondary,
-                    fontFamily: theme.semantic.typography.bodyFamily,
-                    fontWeight: theme.semantic.typography.bodyWeight,
-                  },
-                ]}>
-                {subtitle}
-              </Text>
-            </View>
+        <View style={styles.joinCapsuleLeft}>
+          <View style={styles.joinCapsuleIconCircle}>
+            <Ionicons name="qr-code-outline" size={18} color="#FFFFFF" />
           </View>
-
-          <View
+          <Text
+            numberOfLines={1}
             style={[
-              styles.joinBannerChevron,
+              styles.joinCapsuleTitle,
               {
-                backgroundColor: HUB_DEFAULT_ACCENT.primary,
-                borderColor: HUB_DEFAULT_ACCENT.plinth,
+                fontFamily: theme.semantic.typography.titleFamily,
+                fontWeight: theme.semantic.typography.titleWeight,
               },
             ]}>
-            <Ionicons
-              name="arrow-forward"
-              size={16}
-              color={HUB_DEFAULT_ACCENT.textOnPrimary}
-            />
-          </View>
+            {title}
+          </Text>
         </View>
-      )}
+
+        <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+      </View>
     </Pressable>
   );
 }

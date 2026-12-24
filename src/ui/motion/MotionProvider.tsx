@@ -1,7 +1,7 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
-import { usePreferencesStore } from '@/src/features/settings/preferencesStore';
+import { usePreferencesStore } from '@/src/shared/preferences';
 
 type MotionContextValue = {
   reduceMotion: boolean;

@@ -62,6 +62,7 @@ export function useImpostorGameController({
 
   const latestLobbyRef = useRef(lobby);
   const latestRoundRef = useRef<ImpostorRound | null>(null);
+  const usedPromptIdsRef = useRef<string[]>([]);
   const latestClueInputRef = useRef('');
   const pendingClueTurnKeyRef = useRef<string | null>(null);
   const resultFlicker = useSharedValue(0.8);
@@ -108,7 +109,12 @@ export function useImpostorGameController({
         lobby: latestLobbyRef.current,
         locale,
         previousTurnOrder,
+        excludePromptIds: usedPromptIdsRef.current,
       });
+
+      if (nextRound.promptId && !usedPromptIdsRef.current.includes(nextRound.promptId)) {
+        usedPromptIdsRef.current = [...usedPromptIdsRef.current, nextRound.promptId];
+      }
 
       if (isRemote) {
         await initializeRemoteImpostorRound(roomCode, nextRound, localDeviceId);
@@ -284,6 +290,7 @@ export function useImpostorGameController({
     phaseLabel,
     topBarStatusTone,
     canControl: derived.canControl,
+    isHostDevice: derived.isHostDevice,
     isRemote,
     initializeRound,
     handleExitLobby: actions.handleExitLobby,
@@ -299,6 +306,7 @@ export function useImpostorGameController({
     stopRevealHold,
     handleAdvanceRevealPlayer,
     handleGoClues: actions.handleGoClues,
+    handleGoVotingDirect: actions.handleGoVotingDirect,
     activeTurn: actions.activeTurn,
     isClueCycleComplete: actions.isClueCycleComplete,
     canSubmitClue: actions.canSubmitClue,

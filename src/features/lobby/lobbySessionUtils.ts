@@ -50,7 +50,7 @@ export const withAddedLocalPlayer = (
       }
 
       const newPlayer = {
-        id: `${device.id}-${Date.now()}`,
+        id: `${device.id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
         name: playerName,
         avatarId: pickAvailableAvatarId(lobby),
         isReady: true,

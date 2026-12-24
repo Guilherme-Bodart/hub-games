@@ -8,93 +8,12 @@ import { useLobbyNavigationGuard } from '@/src/features/lobby/hooks/useLobbyNavi
 import { useLobbyPlayerModals } from '@/src/features/lobby/hooks/useLobbyPlayerModals';
 import { useLobbyRoomCodeState } from '@/src/features/lobby/hooks/useLobbyRoomCodeState';
 import { useLobbyStartSequence } from '@/src/features/lobby/hooks/useLobbyStartSequence';
-import type { LobbyPanelCopy, VisibleLobbyPlayer } from '@/src/features/lobby/lobby.types';
 import { useLobbySessionStore } from '@/src/features/lobby/lobbySessionStore';
-import { useI18n, type Locale } from '@/src/i18n';
-import { type GameAccentPalette, getGameAccent, useTheme } from '@/src/theme';
+import { useI18n } from '@/src/i18n';
+import { getGameAccent, useTheme } from '@/src/theme';
 import { useReducedMotion } from '@/src/ui/motion';
 
-type UseLobbyScreenResult = {
-  locale: Locale;
-  lobby: ReturnType<typeof useLobbySessionStore.getState>['lobby'];
-  gameAccent: GameAccentPalette;
-  sessionRestoreStatus: ReturnType<typeof useLobbySessionStore.getState>['sessionRestoreStatus'];
-  reduceMotion: boolean;
-  settingsVisible: boolean;
-  setSettingsVisible: (visible: boolean) => void;
-  realtimeError: string | null;
-  addModalVisible: boolean;
-  addPlayerName: string;
-  addPlayerError: string | null;
-  leaveModalVisible: boolean;
-  closeAddPlayerModal: () => void;
-  dismissLeaveLobby: () => void;
-  confirmLeaveLobby: () => void;
-  confirmAddPlayer: () => void;
-  onAddPlayerNameChange: (value: string) => void;
-  onBackToCatalog: () => void;
-  headerPanelProps: {
-    lobbyTitle: string;
-    panelCopy: LobbyPanelCopy;
-    onPressBack: () => void;
-    onOpenSettings: () => void;
-    isRemoteLobby: boolean;
-    allowLocalPlayers: boolean;
-    roomCode: string;
-    roomCodeLabel: string;
-    isRoomCodeHidden: boolean;
-    onCopyCode: () => void;
-    onToggleRoomCodeVisibility: () => void;
-    copied: boolean;
-    copiedLabel: string;
-    copyCodeA11yLabel: string;
-    showCodeA11yLabel: string;
-    hideCodeA11yLabel: string;
-    readyCount: number;
-    totalPlayers: number;
-    readyLabel: string;
-    isImpostorLobby: boolean;
-    impostorLobbyBadgeLabel: string;
-    impostorContentModeLabel: string | null;
-    clueTimerBadgeLabel: string | null;
-  };
-  playersSectionProps: {
-    panelCopy: LobbyPanelCopy;
-    visiblePlayers: VisibleLobbyPlayer[];
-    showAddCard: boolean;
-    playersEmptyHint: string;
-    playerColumns: number;
-    playerGap: number;
-    onToggleReady: (playerId: string, isLocalDevice: boolean) => void;
-    onRemovePlayer: (playerId: string) => void;
-    onOpenAddPlayerModal: () => void;
-  };
-  settingsModalProps: {
-    panelCopy: LobbyPanelCopy;
-    isSettingsEditable: boolean;
-    supportsOnlineSync: boolean;
-    allowLocalPlayers: boolean;
-    hasAnyMultiPlayerDevice: boolean;
-    actionAuthorityMode: 'host-only' | 'collaborative';
-    isImpostorLobby: boolean;
-    impostorContentMode: 'words' | 'questions';
-    impostorTargetPlayers: number;
-    impostorCount: number;
-    impostorClueTurnSeconds: 10 | 20 | 30;
-    minimumPlayers: number;
-    maximumPlayers: number;
-    totalPlayers: number;
-    onUpdateSettings: ReturnType<typeof useLobbySessionStore.getState>['updateGameSettings'];
-  };
-  startDockProps: {
-    label: string;
-    helperText?: string;
-    onStart: () => void;
-    disabled: boolean;
-  };
-};
-
-export function useLobbyScreen(): UseLobbyScreenResult {
+export function useLobbyScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const { t, locale } = useI18n();
@@ -109,11 +28,13 @@ export function useLobbyScreen(): UseLobbyScreenResult {
   const togglePlayerReady = useLobbySessionStore((state) => state.togglePlayerReady);
   const removePlayer = useLobbySessionStore((state) => state.removePlayer);
   const updateGameSettings = useLobbySessionStore((state) => state.updateGameSettings);
+  const switchLobbyGame = useLobbySessionStore((state) => state.switchLobbyGame);
   const scheduleRemoteStart = useLobbySessionStore((state) => state.scheduleRemoteStart);
   const clearRemoteStart = useLobbySessionStore((state) => state.clearRemoteStart);
   const endSession = useLobbySessionStore((state) => state.endSession);
 
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [gamePickerVisible, setGamePickerVisible] = useState(false);
 
   const gameAccent = useMemo(() => getGameAccent(lobby?.gameId), [lobby?.gameId]);
 
@@ -227,6 +148,10 @@ export function useLobbyScreen(): UseLobbyScreenResult {
     reduceMotion,
     settingsVisible,
     setSettingsVisible,
+    gamePickerVisible,
+    setGamePickerVisible,
+    canPlayLocalOnlyGames: derived.canPlayLocalOnlyGames,
+    onSwitchGame: (gameId: string) => switchLobbyGame(gameId),
     realtimeError,
     addModalVisible,
     addPlayerName,
@@ -262,6 +187,9 @@ export function useLobbyScreen(): UseLobbyScreenResult {
       impostorLobbyBadgeLabel: derived.impostorLobbyBadgeLabel,
       impostorContentModeLabel: derived.impostorContentModeLabel,
       clueTimerBadgeLabel: derived.clueTimerBadgeLabel,
+      canSwitchGame: lobby?.mode === 'local' || derived.isLocalHost,
+      switchGameLabel: t('lobby.switchGame'),
+      onOpenGamePicker: () => setGamePickerVisible(true),
     },
     playersSectionProps: {
       panelCopy: derived.panelCopy,
@@ -271,7 +199,7 @@ export function useLobbyScreen(): UseLobbyScreenResult {
       playerColumns: derived.playerColumns,
       playerGap: derived.playerGap,
       onToggleReady: handleToggleReady,
-      onRemovePlayer: (playerId) => removePlayer(playerId),
+      onRemovePlayer: (playerId: string) => removePlayer(playerId),
       onOpenAddPlayerModal: openAddPlayerModal,
     },
     settingsModalProps: {

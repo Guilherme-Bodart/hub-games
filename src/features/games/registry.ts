@@ -1,5 +1,6 @@
 import { drawPassPlugin } from '@/src/features/games/draw-pass/plugin';
 import { forbiddenWordPlugin } from '@/src/features/games/forbidden-word/plugin';
+import { historinhasPlugin } from '@/src/features/games/historinhas/plugin';
 import { impostorGamePlugin } from '@/src/features/games/impostor/plugin';
 import { redGreenFlagPlugin } from '@/src/features/games/red-green-flag/plugin';
 import { sintoniaGamePlugin } from '@/src/features/games/sintonia/plugin';
@@ -11,6 +12,7 @@ const installedGamePlugins: GamePlugin[] = [
   redGreenFlagPlugin,
   drawPassPlugin,
   forbiddenWordPlugin,
+  historinhasPlugin,
 ];
 
 const pluginMap = new Map(installedGamePlugins.map((plugin) => [plugin.manifest.id, plugin]));

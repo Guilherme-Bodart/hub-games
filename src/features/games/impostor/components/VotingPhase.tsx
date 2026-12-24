@@ -1,6 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { DimensionValue, Text, View } from 'react-native';
 
-import { impostorPhaseStyles as styles } from '@/src/features/games/impostor/styles/impostorPhaseStyles';
+import { ClueDrumRoller } from '@/src/features/games/impostor/components/ClueDrumRoller';
+import { VotingPlayerCard } from '@/src/features/games/impostor/components/VotingPlayerCard';
+import { votingPhaseStyles as styles } from '@/src/features/games/impostor/styles/votingPhaseStyles';
 import { ImpostorRound } from '@/src/features/games/impostor/types';
 import { ELEVATION_STYLES, getGameAccent } from '@/src/theme';
 import { ThemeTokens } from '@/src/theme/types';
@@ -17,7 +19,7 @@ type VotingPhaseProps = {
   activeVotingSelection: string[];
   isVoteSelectionLocked: boolean;
   votingRevealDone: boolean;
-  voteCellWidth: any;
+  voteCellWidth: DimensionValue;
   allLocalVotingSubmitted: boolean;
   onToggleSuspect: (playerId: string) => void;
   onUnlockVote: () => void;
@@ -120,70 +122,22 @@ export function ImpostorVotingPhase({
         </View>
       ) : null}
 
-      <View
-        style={[
-          styles.voteBoardWrap,
-          {
-            borderColor: theme.semantic.border.hairline,
-            backgroundColor: theme.semantic.bg.subtle,
-          },
-        ]}>
+      <View style={styles.voteBoardWrap}>
         <View style={styles.voteGrid}>
-          {round.players.map((player) => {
-            const selected = activeVotingSelection.includes(player.id);
-            return (
-              <View key={player.id} style={[styles.votePlayerCell, { width: voteCellWidth as any }]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${isPt ? 'Selecionar suspeito' : 'Select suspect'}: ${player.name}`}
-                  accessibilityState={{
-                    disabled: !isBoardInteractive,
-                    selected,
-                  }}
-                  disabled={!isBoardInteractive}
-                  onPress={() => onToggleSuspect(player.id)}
-                  style={[
-                    styles.votePlayerCard,
-                    selected ? ELEVATION_STYLES.floating : ELEVATION_STYLES.card,
-                    {
-                      borderColor: selected ? accent.primary : theme.semantic.border.hairline,
-                      backgroundColor: selected ? accent.tint : theme.semantic.bg.surface,
-                      opacity: isBoardInteractive ? 1 : 0.45,
-                    },
-                  ]}>
-                  <View style={styles.votePlayerRow}>
-                    <AvatarSprite avatarId={player.avatarId} size={30} />
-                    <View style={styles.votePlayerMeta}>
-                      <Text
-                        style={[
-                          styles.votePlayerRole,
-                          {
-                            color: selected ? accent.primary : theme.semantic.text.muted,
-                            fontFamily: theme.semantic.typography.bodyFamily,
-                            fontWeight: theme.semantic.typography.bodyWeight,
-                          },
-                        ]}>
-                        {selected ? (isPt ? 'Suspeito' : 'Suspect') : isPt ? 'Jogador' : 'Player'}
-                      </Text>
-                      <Text
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                        style={[
-                          styles.votePlayerName,
-                          {
-                            color: theme.semantic.text.primary,
-                            fontFamily: theme.semantic.typography.titleFamily,
-                            fontWeight: theme.semantic.typography.titleWeight,
-                          },
-                        ]}>
-                        {player.name}
-                      </Text>
-                    </View>
-                  </View>
-                </Pressable>
-              </View>
-            );
-          })}
+          {round.players.map((player) => (
+            <VotingPlayerCard
+              key={player.id}
+              player={player}
+              clues={round.clueHistoryByPlayer[player.id] ?? []}
+              cellWidth={voteCellWidth}
+              isSelf={player.id === activeVotingPlayerId}
+              isSelected={activeVotingSelection.includes(player.id)}
+              isInteractive={isBoardInteractive}
+              isPt={isPt}
+              theme={theme}
+              onPress={() => onToggleSuspect(player.id)}
+            />
+          ))}
         </View>
 
         {isVoteSelectionLocked ? (
@@ -208,32 +162,15 @@ export function ImpostorVotingPhase({
             </Text>
             <Button
               label={copy.unlockVote}
+              leftIcon="phone-portrait-outline"
               color={accent.primary}
-              plinthColor={accent.plinth}
               onPress={onUnlockVote}
               size="lg"
+              style={{ alignSelf: 'stretch' }}
             />
           </View>
         ) : null}
       </View>
-
-      <Button
-        label={
-          activeVotingPlayerId
-            ? isPt
-              ? 'Confirmar voto'
-              : 'Confirm vote'
-            : isPt
-              ? 'Aguardando votos locais'
-              : 'Waiting for local votes'
-        }
-        color={accent.primary}
-        plinthColor={accent.plinth}
-        disabled={isConfirmDisabled}
-        onPress={onConfirmVote}
-        size="lg"
-        style={styles.fullWidthButton}
-      />
 
       {allLocalVotingSubmitted ? (
         <Text
@@ -250,6 +187,53 @@ export function ImpostorVotingPhase({
             : 'Local votes sent. Waiting for the other devices...'}
         </Text>
       ) : null}
+
+      <View
+        style={[
+          styles.historyDrumSection,
+          { borderTopColor: 'rgba(15, 23, 42, 0.08)' },
+        ]}>
+        <Text
+          style={[
+            styles.historyDrumTitle,
+            {
+              color: theme.semantic.text.muted,
+              fontFamily: theme.semantic.typography.bodyFamily,
+              fontWeight: theme.semantic.typography.bodyWeight,
+            },
+          ]}>
+          {isPt ? 'Mesa da rodada · Role para ver todas as pistas' : 'Round table · Scroll to inspect clues'}
+        </Text>
+        <View style={styles.historyDrumGrid}>
+          {round.players.map((player) => (
+            <View key={`drum-${player.id}`} style={styles.historyDrumCell}>
+              <View style={styles.historyDrumProfile}>
+                <AvatarSprite avatarId={player.avatarId} size={28} />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.historyDrumName,
+                    {
+                      color: theme.semantic.text.primary,
+                      fontFamily: theme.semantic.typography.titleFamily,
+                      fontWeight: theme.semantic.typography.titleWeight,
+                    },
+                  ]}>
+                  {player.name}
+                </Text>
+              </View>
+              <View style={styles.historyDrumWheel}>
+                <ClueDrumRoller
+                  words={round.clueHistoryByPlayer[player.id] ?? []}
+                  emptyLabel={isPt ? 'Sem pista' : 'No clue'}
+                  theme={theme}
+                  accentColor={accent.primary}
+                />
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
     </View>
   );
 }

@@ -1,3 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ComponentProps } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,6 +16,7 @@ import { shiftHexColor } from '@/src/theme/utils';
 
 type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'destructive';
 type ButtonSize = 'sm' | 'md' | 'lg';
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type ButtonProps = {
   label: string;
@@ -21,6 +25,8 @@ type ButtonProps = {
   loading?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  leftIcon?: IconName;
+  rightIcon?: IconName;
   testID?: string;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -36,11 +42,12 @@ export function Button({
   loading = false,
   variant = 'primary',
   size = 'md',
+  leftIcon,
+  rightIcon,
   testID,
   accessibilityLabel,
   style,
   color,
-  plinthColor,
   textColor,
 }: ButtonProps) {
   const { theme } = useTheme();
@@ -48,18 +55,23 @@ export function Button({
   const isDisabled = disabled || loading;
   const isGhost = variant === 'ghost';
 
-  const baseFace = color ?? palette.bg;
-  const resolvedPlinth =
-    plinthColor ?? (color ? shiftHexColor(color, -0.16) : palette.plinth);
+  const backgroundColor = isGhost ? 'transparent' : (color ?? palette.bg);
   const resolvedText = textColor ?? palette.text;
-  const faceBorderColor =
-    variant === 'secondary' || isGhost
-      ? theme.semantic.border.hairline
-      : shiftHexColor(baseFace, -0.06);
+  const hasBorder = variant === 'secondary';
+  const minHeight = size === 'sm' ? 44 : size === 'lg' ? 54 : 48;
+  const fontSize = size === 'sm' ? 15 : size === 'lg' ? 17 : 16;
+  const lineHeight = size === 'sm' ? 20 : size === 'lg' ? 22 : 21;
+  const paddingHorizontal = size === 'sm' ? 18 : size === 'lg' ? 24 : 22;
+  const iconSize = size === 'sm' ? 16 : 19;
 
-  const minHeight = size === 'sm' ? 40 : size === 'lg' ? 50 : 46;
-  const fontSize = size === 'sm' ? 15 : size === 'lg' ? 18 : 17;
-  const lineHeight = size === 'sm' ? 20 : size === 'lg' ? 23 : 22;
+  const gradientColors: [string, string] | null =
+    isGhost || isDisabled
+      ? null
+      : variant === 'primary'
+        ? [color ?? '#4338CA', color ? shiftHexColor(color, -0.18) : '#2A14B4']
+        : variant === 'secondary'
+          ? ['#FFFFFF', '#EFF4FF']
+          : [backgroundColor, shiftHexColor(backgroundColor, -0.14)];
 
   return (
     <Pressable
@@ -69,68 +81,82 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading || undefined }}
       disabled={isDisabled}
       onPress={onPress}
-      style={[
-        styles.plinth,
+      style={({ pressed }) => [
+        styles.outer,
         !isDisabled && !isGhost ? ELEVATION_STYLES.card : ELEVATION_STYLES.flat,
         {
-          backgroundColor: isGhost ? 'transparent' : resolvedPlinth,
-          paddingBottom: isGhost ? 0 : 4,
-          opacity: isDisabled ? theme.semantic.motion.feedback.disabledOpacity : 1,
+          backgroundColor: isGhost ? 'transparent' : backgroundColor,
+          borderWidth: hasBorder ? 1 : 0,
+          borderColor: hasBorder ? theme.semantic.border.hairline : 'transparent',
+          opacity: isDisabled ? theme.semantic.motion.feedback.disabledOpacity : pressed ? 0.92 : 1,
+          transform: [{ scale: pressed && !isDisabled ? 0.97 : 1 }],
         },
         style,
       ]}>
-      {({ pressed }) => (
-        <View
+      <View
+        style={[
+          styles.inner,
+          {
+            minHeight,
+            paddingHorizontal,
+          },
+        ]}>
+        {gradientColors ? (
+          <LinearGradient
+            pointerEvents="none"
+            colors={gradientColors}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
+        {loading ? (
+          <ActivityIndicator size="small" color={resolvedText} style={styles.leading} />
+        ) : leftIcon ? (
+          <Ionicons name={leftIcon} size={iconSize} color={resolvedText} style={styles.leading} />
+        ) : null}
+        <Text
+          numberOfLines={1}
           style={[
-            styles.face,
+            styles.label,
             {
-              minHeight,
-              backgroundColor: baseFace,
-              borderColor: faceBorderColor,
-              transform: [{ translateY: pressed && !isDisabled ? (isGhost ? 1 : 3) : 0 }],
+              color: resolvedText,
+              fontFamily: theme.semantic.typography.titleFamily,
+              fontWeight: theme.semantic.typography.titleWeight,
+              fontSize,
+              lineHeight,
             },
           ]}>
-          {loading ? (
-            <ActivityIndicator size="small" color={resolvedText} style={styles.loader} />
-          ) : null}
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.label,
-              {
-                color: resolvedText,
-                fontFamily: theme.semantic.typography.titleFamily,
-                fontWeight: theme.semantic.typography.titleWeight,
-                fontSize,
-                lineHeight,
-              },
-            ]}>
-            {label}
-          </Text>
-        </View>
-      )}
+          {label}
+        </Text>
+        {rightIcon && !loading ? (
+          <Ionicons name={rightIcon} size={iconSize} color={resolvedText} style={styles.trailing} />
+        ) : null}
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  plinth: {
-    borderRadius: 16,
+  outer: {
+    borderRadius: 999,
   },
-  face: {
+  inner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: 18,
+    borderRadius: 999,
+    overflow: 'hidden',
     paddingVertical: 10,
   },
   label: {
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
     textAlign: 'center',
   },
-  loader: {
+  leading: {
     marginRight: 8,
+  },
+  trailing: {
+    marginLeft: 8,
   },
 });

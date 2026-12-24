@@ -1,16 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { DrawCategoryId, pickDrawPrompt } from '@/src/features/games/draw-pass/content';
 import {
-  DrawCategoryId,
-  pickDrawPrompt,
-} from '@/src/features/games/draw-pass/content';
+  createRemoteDrawPassState,
+  getAssignedChainForPlayer,
+  isPlayerDrawingAtStep,
+  submitRemoteEntry,
+} from '@/src/features/games/draw-pass/logic/remote';
 import {
-  ChainEntry,
   DrawPassPlayer,
+  DrawPassRemoteState,
   Stroke,
 } from '@/src/features/games/draw-pass/types/drawPass.types';
-import { Locale } from '@/src/i18n';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
+import { Locale } from '@/src/i18n';
 import { triggerGameFeedback, triggerHaptic } from '@/src/ui/feedback';
 
 export function useDrawPassGame(lobby: GameRuntimeScreenProps['lobby'], locale: Locale) {
@@ -23,46 +26,58 @@ export function useDrawPassGame(lobby: GameRuntimeScreenProps['lobby'], locale: 
           id: player.id,
           name: player.name,
           avatarId: player.avatarId,
+          deviceId: device.id,
+          isHost: player.isHost,
         }))
       ),
     [lobby.devices]
   );
 
   const [category, setCategory] = useState<DrawCategoryId>('all');
-  const [initialPrompt, setInitialPrompt] = useState(() => pickDrawPrompt(locale, 'all'));
-  const [chain, setChain] = useState<ChainEntry[]>([]);
+  const [state, setState] = useState<DrawPassRemoteState>(() =>
+    createRemoteDrawPassState(players, 'all')
+  );
   const [currentStrokes, setCurrentStrokes] = useState<Stroke[]>([]);
+  const [promptDraft, setPromptDraft] = useState('');
   const [currentGuess, setCurrentGuess] = useState('');
   const [isHandoffPending, setIsHandoffPending] = useState(false);
-  const [isFinished, setIsFinished] = useState(false);
-  const [rulesVisible, setRulesVisible] = useState(false);
+  const [selectedChainIndex, setSelectedChainIndex] = useState(0);
 
-  const turnIndex = chain.length === 0 ? 0 : chain.length - 1;
-  const activePlayer = players[turnIndex % Math.max(players.length, 1)];
-  // Even turns (0, 2, 4...) draw a prompt; Odd turns (1, 3, 5...) guess the previous drawing.
-  const isDrawingTurn = turnIndex % 2 === 0;
-  const previousEntry = chain[chain.length - 1];
+  const isFinished = state.phase === 'gallery';
+  const isPromptPhase = state.phase === 'prompt';
 
-  const promptToDraw =
-    turnIndex === 0
-      ? initialPrompt
-      : previousEntry?.type === 'prompt'
-        ? previousEntry.text
-        : initialPrompt;
+  // First player in the current step who hasn't submitted yet
+  const activePlayer = useMemo(() => {
+    if (isFinished) return undefined;
+    return state.players.find((p) => !state.submittedByPlayerIds.includes(p.id));
+  }, [isFinished, state.players, state.submittedByPlayerIds]);
 
-  const handleSelectCategory = useCallback(
-    (nextCategory: DrawCategoryId) => {
-      setCategory(nextCategory);
-      setInitialPrompt(pickDrawPrompt(locale, nextCategory));
-      triggerHaptic('selection');
-    },
-    [locale]
+  const assignedChain = useMemo(() => {
+    if (!activePlayer) return null;
+    return getAssignedChainForPlayer(state, activePlayer.id);
+  }, [activePlayer, state]);
+
+  const previousEntry = useMemo(() => {
+    if (!assignedChain || assignedChain.entries.length === 0) return undefined;
+    return assignedChain.entries[assignedChain.entries.length - 1];
+  }, [assignedChain]);
+
+  const isDrawingTurn = Boolean(
+    activePlayer && isPlayerDrawingAtStep(state, activePlayer.id)
   );
 
-  const handleRerollPrompt = useCallback(() => {
-    setInitialPrompt(pickDrawPrompt(locale, category, initialPrompt));
+  const promptToDraw =
+    previousEntry?.type === 'prompt' ? previousEntry.text : '';
+
+  const handleSelectCategory = useCallback((nextCategory: DrawCategoryId) => {
+    setCategory(nextCategory);
     triggerHaptic('selection');
-  }, [category, initialPrompt, locale]);
+  }, []);
+
+  const handleRerollPrompt = useCallback(() => {
+    setPromptDraft(pickDrawPrompt(locale, category, promptDraft));
+    triggerHaptic('selection');
+  }, [category, locale, promptDraft]);
 
   const handleAddStroke = useCallback((stroke: Stroke) => {
     setCurrentStrokes((prev) => [...prev, stroke]);
@@ -87,111 +102,83 @@ export function useDrawPassGame(lobby: GameRuntimeScreenProps['lobby'], locale: 
   const handleSubmitStep = useCallback(() => {
     if (!activePlayer) return;
 
-    if (isDrawingTurn) {
-      if (currentStrokes.length === 0) return;
-
-      const updatedChain: ChainEntry[] =
-        turnIndex === 0
-          ? [
-              {
-                type: 'prompt',
-                authorName: isPt ? 'Tema Inicial' : 'Initial Prompt',
-                authorAvatarId: activePlayer.avatarId,
-                text: initialPrompt,
-              },
-              {
-                type: 'drawing',
-                authorName: activePlayer.name,
-                authorAvatarId: activePlayer.avatarId,
-                strokes: currentStrokes,
-              },
-            ]
-          : [
-              ...chain,
-              {
-                type: 'drawing',
-                authorName: activePlayer.name,
-                authorAvatarId: activePlayer.avatarId,
-                strokes: currentStrokes,
-              },
-            ];
-
-      setChain(updatedChain);
-      setCurrentStrokes([]);
-      triggerGameFeedback('submit');
-
-      if (turnIndex + 1 >= players.length) {
-        setIsFinished(true);
-        setIsHandoffPending(false);
-      } else {
-        setIsHandoffPending(true);
-      }
-      return;
-    }
-
-    if (!currentGuess.trim()) return;
-
-    const updatedChain: ChainEntry[] = [
-      ...chain,
-      {
+    let nextState = state;
+    if (isPromptPhase) {
+      if (!promptDraft.trim()) return;
+      nextState = submitRemoteEntry(state, activePlayer.id, {
         type: 'prompt',
+        authorId: activePlayer.id,
+        authorName: activePlayer.name,
+        authorAvatarId: activePlayer.avatarId,
+        text: promptDraft.trim(),
+      });
+      setPromptDraft('');
+    } else if (isDrawingTurn) {
+      if (currentStrokes.length === 0) return;
+      nextState = submitRemoteEntry(state, activePlayer.id, {
+        type: 'drawing',
+        authorId: activePlayer.id,
+        authorName: activePlayer.name,
+        authorAvatarId: activePlayer.avatarId,
+        strokes: currentStrokes,
+      });
+      setCurrentStrokes([]);
+    } else {
+      if (!currentGuess.trim()) return;
+      nextState = submitRemoteEntry(state, activePlayer.id, {
+        type: 'prompt',
+        authorId: activePlayer.id,
         authorName: activePlayer.name,
         authorAvatarId: activePlayer.avatarId,
         text: currentGuess.trim(),
-      },
-    ];
-
-    setChain(updatedChain);
-    setCurrentGuess('');
-    triggerGameFeedback('submit');
-
-    if (turnIndex + 1 >= players.length) {
-      setIsFinished(true);
-      setIsHandoffPending(false);
-    } else {
-      setIsHandoffPending(true);
+      });
+      setCurrentGuess('');
     }
-  }, [
-    activePlayer,
-    chain,
-    currentGuess,
-    currentStrokes,
-    initialPrompt,
-    isDrawingTurn,
-    isPt,
-    players.length,
-    turnIndex,
-  ]);
+
+    setState(nextState);
+    triggerGameFeedback('submit');
+    setIsHandoffPending(nextState.phase !== 'gallery');
+  }, [activePlayer, currentGuess, currentStrokes, isDrawingTurn, isPromptPhase, promptDraft, state]);
 
   const handleNewGame = useCallback(() => {
-    setInitialPrompt(pickDrawPrompt(locale, category, initialPrompt));
-    setChain([]);
+    setState(createRemoteDrawPassState(players, category));
     setCurrentStrokes([]);
+    setPromptDraft('');
     setCurrentGuess('');
+    setSelectedChainIndex(0);
     setIsHandoffPending(false);
-    setIsFinished(false);
     triggerGameFeedback('confirm');
-  }, [category, initialPrompt, locale]);
+  }, [category, players]);
 
-  const canSubmit = isDrawingTurn ? currentStrokes.length > 0 : Boolean(currentGuess.trim());
+  const galleryChains = useMemo(() => Object.values(state.chains), [state.chains]);
+
+  const canSubmit = isPromptPhase
+    ? Boolean(promptDraft.trim())
+    : isDrawingTurn
+      ? currentStrokes.length > 0
+      : Boolean(currentGuess.trim());
 
   return {
     isPt,
-    players,
+    players: state.players,
     category,
-    chain,
+    step: state.step,
+    totalSteps: state.totalSteps,
+    isPromptPhase,
+    isFinished,
     currentStrokes,
+    promptDraft,
+    setPromptDraft,
     currentGuess,
     setCurrentGuess,
     isHandoffPending,
-    isFinished,
-    rulesVisible,
-    setRulesVisible,
-    turnIndex,
     activePlayer,
     isDrawingTurn,
     previousEntry,
     promptToDraw,
+    galleryChains,
+    selectedChainIndex,
+    setSelectedChainIndex,
     canSubmit,
     handleSelectCategory,
     handleRerollPrompt,

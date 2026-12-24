@@ -11,25 +11,25 @@ export type GameAccentPalette = {
 
 export const HUB_DEFAULT_ACCENT: GameAccentPalette = {
   id: 'hub',
-  primary: '#5B6CFF',
-  plinth: '#3D4CE0',
-  tint: '#EEF0FF',
+  primary: '#4338CA',
+  plinth: '#2A14B4',
+  tint: '#E5EEFF',
   textOnPrimary: '#FFFFFF',
 };
 
 export const GAME_ACCENTS: Record<string, GameAccentPalette> = {
   'impostor-neon': {
     id: 'impostor-neon',
-    primary: '#FF4D6D',
-    plinth: '#D92B4E',
-    tint: '#FFF0F3',
+    primary: '#D94B69',
+    plinth: '#B32E4B',
+    tint: '#FFE8EC',
     textOnPrimary: '#FFFFFF',
   },
   sintonia: {
     id: 'sintonia',
-    primary: '#6366F1',
-    plinth: '#4338CA',
-    tint: '#EEF2FF',
+    primary: '#4338CA',
+    plinth: '#2A14B4',
+    tint: '#E5EEFF',
     textOnPrimary: '#FFFFFF',
   },
   'draw-pass': {
@@ -55,6 +55,13 @@ export const GAME_ACCENTS: Record<string, GameAccentPalette> = {
     secondary: '#F43F5E',
     secondaryPlinth: '#E11D48',
     secondaryTint: '#FFF1F2',
+  },
+  historinhas: {
+    id: 'historinhas',
+    primary: '#7C3AED',
+    plinth: '#5B21B6',
+    tint: '#F3E8FF',
+    textOnPrimary: '#FFFFFF',
   },
 };
 

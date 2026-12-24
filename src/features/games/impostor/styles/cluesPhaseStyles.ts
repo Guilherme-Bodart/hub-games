@@ -2,7 +2,46 @@ import { StyleSheet } from 'react-native';
 
 export const cluesPhaseStyles = StyleSheet.create({
   section: {
-    gap: 18,
+    flex: 1,
+    justifyContent: 'space-between',
+    gap: 20,
+    paddingTop: 8,
+    paddingBottom: 6,
+  },
+  decisionSectionLayout: {
+    justifyContent: 'flex-start',
+    gap: 22,
+  },
+  decisionHistoryArea: {
+    gap: 14,
+  },
+  decisionDrumGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 14,
+  },
+  decisionDrumCell: {
+    width: '48.5%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 4,
+  },
+  decisionDrumProfile: {
+    width: 58,
+    alignItems: 'center',
+    gap: 2,
+  },
+  decisionDrumName: {
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: 'center',
+    maxWidth: 58,
+  },
+  decisionDrumWheel: {
+    flex: 1,
+    minWidth: 0,
   },
   heroPanel: {
     borderWidth: 1,
@@ -137,16 +176,19 @@ export const cluesPhaseStyles = StyleSheet.create({
   },
   rosterSection: {
     gap: 10,
+    paddingTop: 14,
+    borderTopWidth: 1,
   },
   rosterHeader: {
     gap: 2,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
   },
   rosterEyebrow: {
-    fontSize: 11,
-    lineHeight: 15,
-    letterSpacing: 0.8,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 0.9,
     textTransform: 'uppercase',
+    paddingHorizontal: 2,
   },
   rosterTitle: {
     fontSize: 17,
@@ -156,88 +198,22 @@ export const cluesPhaseStyles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 12,
+    rowGap: 12,
+    paddingHorizontal: 2,
   },
   cardCell: {
     minWidth: 0,
   },
-  playerCard: {
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    gap: 10,
-    overflow: 'visible',
-  },
-  playerTopRow: {
+  playerRowItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+    paddingVertical: 2,
   },
-  avatarWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  playerMeta: {
+  inlineLine: {
     flex: 1,
     minWidth: 0,
-    gap: 1,
-  },
-  playerMetaLabel: {
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
-  playerName: {
-    fontSize: 16,
-    lineHeight: 21,
-  },
-  statusPill: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-  },
-  playerStatusInline: {
-    fontSize: 11,
-    lineHeight: 14,
-  },
-  emphasisLabel: {
-    fontSize: 19,
-    lineHeight: 25,
-    minHeight: 26,
-  },
-  historyBlock: {
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    gap: 6,
-  },
-  historyLabel: {
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
-  historyList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  historyChip: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-  },
-  historyChipText: {
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 13,
+    lineHeight: 18,
   },
 });

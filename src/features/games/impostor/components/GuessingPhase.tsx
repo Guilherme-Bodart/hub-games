@@ -235,7 +235,6 @@ export function ImpostorGuessingPhase({
                 <Button
                   label={copy.submitGuess}
                   color={accent.primary}
-                  plinthColor={accent.plinth}
                   onPress={() => onSubmitGuess(impostorId)}
                   disabled={!canEdit || !guessDrafts[impostorId]?.trim()}
                   size="lg"
