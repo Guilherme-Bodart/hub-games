@@ -43,7 +43,7 @@ export const dailyStories: readonly StoryCardItem[] = [
   {
     id: 'hs-d4',
     category: 'daily',
-    title: { pt: 'A Mão na Parede', en: 'The Second Floor' },
+    title: { pt: 'As Janelas Negras', en: 'The Black Windows' },
     riddle: {
       pt: 'Um homem pintou todas as janelas da casa de preto e colocou um despertador gigante no banheiro. Ele adorava o que fazia.',
       en: 'A man worked in a tiny room with pitch-black windows and red lights, smiling every time paper turned into magic.',
@@ -69,7 +69,7 @@ export const dailyStories: readonly StoryCardItem[] = [
   {
     id: 'hs-d6',
     category: 'daily',
-    title: { pt: 'O Elevador Cheio', en: 'The Empty Bus' },
+    title: { pt: 'Na Contramão', en: 'The Wrong Way' },
     riddle: {
       pt: 'Um ônibus entrou em uma avenida de mão única na contramão, passou na frente de um policial e o policial não fez nada.',
       en: 'A bus driver drove down a one-way street the wrong way right past a police officer, who didn’t stop him.',
@@ -95,20 +95,20 @@ export const dailyStories: readonly StoryCardItem[] = [
   {
     id: 'hs-d8',
     category: 'daily',
-    title: { pt: 'O Livro Aberto', en: 'The Missing Page' },
+    title: { pt: 'O Livro Aberto', en: 'The Open Book' },
     riddle: {
       pt: 'Uma pessoa deixou cair um livro exatamente aberto no chão. Ele fechou sozinho, mas ninguém perdeu a página que estava lendo.',
-      en: 'A chef dropped a phone face-down into a pot of soup and didn’t even blink.',
+      en: 'Someone dropped an open book onto the floor. It slammed shut, yet nobody lost the page they were reading. Why?',
     },
     solution: {
-      pt: 'O celular estava dentro de uma capinha impermeável / saco hermético — ou era a panela ainda vazia e seca.',
-      en: 'The pot was completely empty and cold — she hadn’t even started cooking yet.',
+      pt: 'Ela estava lendo a primeira página do livro — não havia como se perder.',
+      en: 'They were reading the very first page of the book — impossible to lose track.',
     },
   },
   {
     id: 'hs-d9',
     category: 'daily',
-    title: { pt: 'A Corrida de Tábua', en: 'The Night Shift' },
+    title: { pt: 'O Turno Escuro', en: 'The Night Shift' },
     riddle: {
       pt: 'Pedro deita às 22h, acorda descansado às 6h da manhã e sai para o trabalho achando que já é noite. Por quê?',
       en: 'Sam lives somewhere where the sun doesn’t set in summer, yet gets complete darkness every night at 10 PM.',
@@ -121,7 +121,7 @@ export const dailyStories: readonly StoryCardItem[] = [
   {
     id: 'hs-d10',
     category: 'daily',
-    title: { pt: 'A Melodia Silenciosa', en: 'The Quiet Concert' },
+    title: { pt: 'As 5 Partidas de Xadrez', en: 'The Five Chess Games' },
     riddle: {
       pt: 'Dois amigos jogaram 5 partidas seguidas de xadrez no mesmo dia. Cada um venceu 3 partidas. Como isso é possível?',
       en: 'Two friends played 5 games of chess in a row and each won 3 games with zero ties. How?',

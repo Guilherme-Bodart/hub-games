@@ -12,7 +12,7 @@ export const extraSintoniaThemesTwoEn: readonly SintoniaThemeCategory[] = [
   { prompt: 'Best vacation spots for a quick getaway', lowLabel: 'chill', highLabel: 'iconic' },
   { prompt: 'Most loved party snacks', lowLabel: 'leftover', highLabel: 'fought over' },
   { prompt: 'Worst Secret Santa gifts ever', lowLabel: 'thoughtful', highLabel: 'clueless' },
-  { prompt: 'Most infuriating things in traffic', lowLabel: 'mild', highLabel: 'unbearable' },
+  { prompt: 'Smells that trigger instant nostalgia', lowLabel: 'forgettable', highLabel: 'nostalgic' },
   { prompt: 'Movies everyone pretends to have seen', lowLabel: 'obscure', highLabel: 'classic' },
   { prompt: 'Riskiest late-night snacks', lowLabel: 'light', highLabel: 'heavy' },
   { prompt: 'Most overused motivational quotes', lowLabel: 'inspiring', highLabel: 'cliche' },
@@ -23,7 +23,7 @@ export const extraSintoniaThemesTwoEn: readonly SintoniaThemeCategory[] = [
   { prompt: 'Scariest amusement park rides', lowLabel: 'gentle', highLabel: 'terrifying' },
   { prompt: 'Things that age like fine wine', lowLabel: 'fades fast', highLabel: 'gets better' },
   { prompt: 'Classic harmless lies parents tell kids', lowLabel: 'obvious', highLabel: 'legendary' },
-  { prompt: 'Most boring sports to watch on TV', lowLabel: 'thrilling', highLabel: 'slow' },
+  { prompt: 'Most satisfying everyday sounds', lowLabel: 'annoying', highLabel: 'satisfying' },
   { prompt: 'Chores everyone puts off until the last second', lowLabel: 'quick', highLabel: 'endless' },
   { prompt: 'Things that make you feel like a real adult', lowLabel: 'simple', highLabel: 'peak adult' },
 ];

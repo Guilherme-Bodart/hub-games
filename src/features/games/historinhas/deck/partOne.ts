@@ -82,7 +82,7 @@ export const mysteryStories: readonly StoryCardItem[] = [
   {
     id: 'hs-m7',
     category: 'mystery',
-    title: { pt: 'O Relógio Parado', en: 'The Stopped Watch' },
+    title: { pt: 'A Moeda Antiga', en: 'The Ancient Coin' },
     riddle: {
       pt: 'Um colecionador jurou que a moeda de ouro que achou era de "50 a.C.". O especialista riu e disse na hora que era falsa.',
       en: 'A seller proudly claimed his rare coin was stamped "50 BC". The expert immediately knew it was a fake. Why?',

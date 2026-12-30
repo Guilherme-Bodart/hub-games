@@ -1,6 +1,7 @@
 import { Locale } from '@/src/i18n';
 
 import { questionsExtra } from '@/src/features/games/impostor/deck/questionsExtra';
+import { questionsExtraTwo } from '@/src/features/games/impostor/deck/questionsExtraTwo';
 import { questionsRoutineAndHealth } from '@/src/features/games/impostor/deck/questionsRoutineAndHealth';
 import { questionsSocialAndFun } from '@/src/features/games/impostor/deck/questionsSocialAndFun';
 import { BasePromptDeckEntry, QuestionPromptDeckEntry, WordPromptDeckEntry } from '@/src/features/games/impostor/deck/types';
@@ -23,6 +24,7 @@ export const questionsDeck: QuestionPromptDeckEntry[] = [
   ...questionsRoutineAndHealth,
   ...questionsSocialAndFun,
   ...questionsExtra,
+  ...questionsExtraTwo,
 ];
 
 const pickEntry = <T extends BasePromptDeckEntry>(

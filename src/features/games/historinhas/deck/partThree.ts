@@ -5,40 +5,40 @@ export const extraStories: readonly StoryCardItem[] = [
   {
     id: 'hs-m301',
     category: 'mystery',
-    title: { pt: 'O Elevador do 10º Andar', en: 'The 10th Floor Elevator' },
+    title: { pt: 'A Carta Selada', en: 'The Sealed Letter' },
     riddle: {
-      pt: 'Um homem mora no 10º andar. Todo dia desce de elevador até o térreo, mas na volta só vai até o 7º e sobe o resto de escada — menos quando chove. Por quê?',
-      en: 'A man lives on the 10th floor. Every day he takes the elevator down, but going up he stops at the 7th and takes the stairs—except on rainy days. Why?',
+      pt: 'Uma mulher recebeu uma carta de um advogado, leu apenas a primeira linha e sorriu aliviada. Mesmo assim, jogou a carta fora sem ler o resto. Por quê?',
+      en: 'A woman received a letter from a lawyer, read only the first line, smiled with relief, and threw the rest away unread. Why?',
     },
     solution: {
-      pt: 'Ele é muito baixo e só alcança o botão do 7º andar. Quando chove, usa o guarda-chuva para apertar o botão do 10º.',
-      en: 'He is very short and can only reach the 7th floor button. When it rains, he uses his umbrella to press 10.',
+      pt: 'Era um aviso de cobrança antiga cujo texto começava com "Desconsidere este aviso caso já tenha pago" — e ela tinha pago na véspera.',
+      en: 'It was a bill reminder that opened with "Please disregard if already paid," and she had paid the day before.',
     },
   },
   {
     id: 'hs-m302',
     category: 'mystery',
-    title: { pt: 'Água no Chão', en: 'Water on the Floor' },
+    title: { pt: 'O Relógio de Bolso', en: 'The Pocket Watch' },
     riddle: {
-      pt: 'Um detetive entra em uma sala trancada e encontra cacos de vidro e uma poça de água no chão. Pedro e Clara estavam mortos ali dentro. O que aconteceu?',
-      en: 'A detective enters a locked room and finds broken glass and a puddle of water. Romeo and Juliet lie dead inside. What happened?',
+      pt: 'Um viajante afirmou ter atravessado três países em uma única tarde, sem avião, trem rápido nem carro. A polícia confirmou que era verdade. Como?',
+      en: 'A traveler claimed to have crossed three countries in a single afternoon with no plane, train, or car. Police confirmed it was true. How?',
     },
     solution: {
-      pt: 'Pedro e Clara eram dois peixes. O vento abriu a janela e derrubou o aquário no chão.',
-      en: 'Romeo and Juliet were fish. The wind knocked their fishbowl off the table.',
+      pt: 'Ele caminhou ao redor de um marco de tríplice fronteira, onde os três países se encontram em um único ponto.',
+      en: 'He walked in a circle around a tripoint monument where three borders meet at one spot.',
     },
   },
   {
     id: 'hs-m303',
     category: 'mystery',
-    title: { pt: 'O Relógio Parado', en: 'The Stopped Watch' },
+    title: { pt: 'O Corte Grátis', en: 'The Free Haircut' },
     riddle: {
       pt: 'Um homem entrou em uma barbearia, disse que precisava de um corte rápido e saiu sem pagar. O barbeiro sorriu e não chamou ninguém. Por quê?',
       en: 'A man walked into a barbershop, got a quick haircut, and walked out without paying. The barber just smiled. Why?',
     },
     solution: {
-      pt: 'O homem era o próprio barbeiro ou pagou adiantado em um pacote mensal.',
-      en: 'He had a prepaid monthly haircut pass — or he was a regular who already paid ahead.',
+      pt: 'Ele não era cliente — era o próprio barbeiro chegando para trabalhar.',
+      en: 'He was not a customer — he was the barber arriving for work.',
     },
   },
   // Funny
@@ -58,14 +58,14 @@ export const extraStories: readonly StoryCardItem[] = [
   {
     id: 'hs-f302',
     category: 'funny',
-    title: { pt: 'O Homem no Restaurante', en: 'The Soup Surprise' },
+    title: { pt: 'A Conta do Restaurante', en: 'The Restaurant Bill' },
     riddle: {
-      pt: 'Um cliente reclamou que havia uma mosca na sopa. O garçom trocou o prato na mesma hora, e mesmo assim o cliente percebeu que era a mesma sopa. Como?',
-      en: 'A diner complained about a fly in his soup. The waiter returned with a bowl right away, yet the diner knew it was the same soup. How?',
+      pt: 'Cinco amigos almoçaram juntos em um restaurante caro. Na hora de pagar, nenhum deles abriu a carteira e o dono ainda agradeceu pela visita. Por quê?',
+      en: 'Five friends ate a huge meal at a fancy restaurant. None of them opened a wallet, yet the owner happily thanked them on the way out. Why?',
     },
     solution: {
-      pt: 'Antes de devolver o prato, o cliente tinha colocado bastante sal na sopa.',
-      en: 'He had heavily salted his soup before sending it back.',
+      pt: 'Era um jantar de pré-inauguração exclusivo para convidados — a casa não cobrava nada.',
+      en: 'It was a private pre-opening tasting hosted for invited guests, completely free of charge.',
     },
   },
   {
@@ -85,7 +85,7 @@ export const extraStories: readonly StoryCardItem[] = [
   {
     id: 'hs-d301',
     category: 'daily',
-    title: { pt: 'A Casa sem Janelas', en: 'The Windowless Drive' },
+    title: { pt: 'O Carro Preto', en: 'The Black Car' },
     riddle: {
       pt: 'Um carro preto estava sem os faróis acesos em uma rua sem iluminação nenhuma. Mesmo assim, o motorista desviou facilmente de um cachorro preto. Como?',
       en: 'A black car had its headlights off on an unlit street, yet the driver easily spotted and avoided a black dog. How?',
@@ -111,28 +111,28 @@ export const extraStories: readonly StoryCardItem[] = [
   {
     id: 'hs-d303',
     category: 'daily',
-    title: { pt: 'A Pontuação Errada', en: 'The Silent Phone' },
+    title: { pt: 'O Relógio de Cozinha', en: 'The Kitchen Clock' },
     riddle: {
-      pt: 'Um homem sai de casa sem guarda-chuva, sem chapéu e sem capa de chuva durante uma tempestade forte. Todos os fios de cabelo dele ficam secos. Como?',
-      en: 'A man walks through a heavy storm with no umbrella, hat, or coat, yet not a single hair on his head gets wet. How?',
+      pt: 'Uma dona de casa disse que seu relógio de parede estava sempre certo duas vezes por dia, mesmo sem pilha há três anos. Como?',
+      en: 'A homeowner proudly claimed her wall clock was perfectly right twice every day, even though it had no batteries for years. How?',
     },
     solution: {
-      pt: 'Ele é careca.',
-      en: 'He is bald.',
+      pt: 'Um relógio parado mostra a hora exata duas vezes a cada 24 horas.',
+      en: 'A stopped analog clock shows the exact right time twice every 24 hours.',
     },
   },
   // Spooky
   {
     id: 'hs-s301',
     category: 'spooky',
-    title: { pt: 'A Luz do Farol', en: 'The Lighthouse Keeper' },
+    title: { pt: 'A Casa Sem Energia', en: 'The Powerless House' },
     riddle: {
-      pt: 'Um homem acordou, percebeu que tinha esquecido de acender uma luz na noite anterior e entrou em pânico ao ler o jornal. Por quê?',
-      en: 'A man woke up, realized he forgot to turn a light on the night before, and panicked when reading the news. Why?',
+      pt: 'Durante um apagão no bairro inteiro, um vizinho ouviu um barulho vindo da casa ao lado e viu a tela de um aparelho acesa mesmo sem luz na rua. Ficou assustado até perceber o motivo.',
+      en: 'During a total neighborhood blackout, a man got chills seeing a glowing window across the street. Minutes later he laughed. Why?',
     },
     solution: {
-      pt: 'Ele era o faroleiro de uma ilha, e um navio naufragou sem a luz do farol.',
-      en: 'He was a lighthouse keeper, and a ship crashed because the beacon was off.',
+      pt: 'O vizinho tinha um notebook carregado na bateria — ou um celular iluminando o quarto.',
+      en: 'His neighbor was simply watching a movie on a charged tablet or laptop battery.',
     },
   },
   {

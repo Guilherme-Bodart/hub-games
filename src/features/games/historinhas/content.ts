@@ -1,4 +1,6 @@
 import { funnyStories, mysteryStories } from '@/src/features/games/historinhas/deck/partOne';
+import { extraStoriesPartFive } from '@/src/features/games/historinhas/deck/partFive';
+import { extraStoriesPartFour } from '@/src/features/games/historinhas/deck/partFour';
 import { extraStories } from '@/src/features/games/historinhas/deck/partThree';
 import { dailyStories, spookyStories } from '@/src/features/games/historinhas/deck/partTwo';
 import {
@@ -17,6 +19,8 @@ export const storiesCatalog: readonly StoryCardItem[] = [
   ...dailyStories,
   ...spookyStories,
   ...extraStories,
+  ...extraStoriesPartFour,
+  ...extraStoriesPartFive,
 ];
 
 export const getStoriesDeckSize = (): number => storiesCatalog.length;

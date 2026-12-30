@@ -12,7 +12,7 @@ export const extraSintoniaThemesTwoPt: readonly SintoniaThemeCategory[] = [
   { prompt: 'Cidades brasileiras mais gostosas para passear', lowLabel: 'calma', highLabel: 'imperdível' },
   { prompt: 'Doces de festa infantil mais amados', lowLabel: 'esquecido', highLabel: 'disputado' },
   { prompt: 'Presentes de amigo secreto mais sem noção', lowLabel: 'incrível', highLabel: 'sem noção' },
-  { prompt: 'Coisas que mais dão raiva no trânsito', lowLabel: 'leve', highLabel: 'insuportável' },
+  { prompt: 'Cheiros que trazem nostalgia instantânea', lowLabel: 'esquecível', highLabel: 'nostálgico' },
   { prompt: 'Filmes que todo mundo finge que já assistiu', lowLabel: 'desconhecido', highLabel: 'clássico' },
   { prompt: 'Lanches da madrugada mais perigosos', lowLabel: 'leve', highLabel: 'pesado' },
   { prompt: 'Frases de efeito que mais dão preguiça de ouvir', lowLabel: 'inspiradora', highLabel: 'clichê' },
@@ -23,7 +23,7 @@ export const extraSintoniaThemesTwoPt: readonly SintoniaThemeCategory[] = [
   { prompt: 'Brinquedos de parque de diversões mais assustadores', lowLabel: 'suave', highLabel: 'aterrorizante' },
   { prompt: 'Coisas que envelhecem como vinho', lowLabel: 'passa rápido', highLabel: 'fica melhor' },
   { prompt: 'Mentiras inocentes que pais contam para crianças', lowLabel: 'óbvia', highLabel: 'lendária' },
-  { prompt: 'Esportes mais chatos de assistir pela TV', lowLabel: 'empolgante', highLabel: 'monótono' },
+  { prompt: 'Sons mais satisfatórios do dia a dia', lowLabel: 'irritante', highLabel: 'satisfatório' },
   { prompt: 'Tarefas que todo mundo adia até o último minuto', lowLabel: 'rápida', highLabel: 'eterna' },
   { prompt: 'Coisas que fazem você se sentir adulto de verdade', lowLabel: 'básico', highLabel: 'adulto' },
 ];
