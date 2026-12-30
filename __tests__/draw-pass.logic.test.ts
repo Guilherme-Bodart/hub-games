@@ -15,8 +15,8 @@ const players: DrawPassPlayer[] = [
 ];
 
 describe('Draw & Pass logic', () => {
-  it('ships expanded deck with 160 prompts', () => {
-    expect(getDrawDeckSize()).toBe(160);
+  it('ships expanded deck with 192 prompts', () => {
+    expect(getDrawDeckSize()).toBe(192);
   });
 
   it('simplifies dense strokes while keeping endpoints', () => {

@@ -1,8 +1,10 @@
 import { Locale } from '@/src/i18n';
 
+import { questionsExtra } from '@/src/features/games/impostor/deck/questionsExtra';
 import { questionsRoutineAndHealth } from '@/src/features/games/impostor/deck/questionsRoutineAndHealth';
 import { questionsSocialAndFun } from '@/src/features/games/impostor/deck/questionsSocialAndFun';
 import { BasePromptDeckEntry, QuestionPromptDeckEntry, WordPromptDeckEntry } from '@/src/features/games/impostor/deck/types';
+import { wordsExtra } from '@/src/features/games/impostor/deck/wordsExtra';
 import { wordsFoodAndHome } from '@/src/features/games/impostor/deck/wordsFoodAndHome';
 import { wordsLeisureAndSports } from '@/src/features/games/impostor/deck/wordsLeisureAndSports';
 import { wordsPlacesAndTravel } from '@/src/features/games/impostor/deck/wordsPlacesAndTravel';
@@ -14,11 +16,13 @@ export const wordsDeck: WordPromptDeckEntry[] = [
   ...wordsPlacesAndTravel,
   ...wordsLeisureAndSports,
   ...wordsWorkAndCulture,
+  ...wordsExtra,
 ];
 
 export const questionsDeck: QuestionPromptDeckEntry[] = [
   ...questionsRoutineAndHealth,
   ...questionsSocialAndFun,
+  ...questionsExtra,
 ];
 
 const pickEntry = <T extends BasePromptDeckEntry>(

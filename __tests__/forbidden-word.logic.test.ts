@@ -9,12 +9,12 @@ import {
 } from '@/src/features/games/forbidden-word/logic/teams';
 
 describe('Forbidden Word deck & teams', () => {
-  it('ships expanded deck with 120 cards (30 per category)', () => {
-    expect(getForbiddenDeckSize()).toBe(120);
-    expect(getForbiddenDeck('party')).toHaveLength(30);
-    expect(getForbiddenDeck('daily')).toHaveLength(30);
-    expect(getForbiddenDeck('pop')).toHaveLength(30);
-    expect(getForbiddenDeck('food')).toHaveLength(30);
+  it('ships expanded deck with 144 cards (36 per category)', () => {
+    expect(getForbiddenDeckSize()).toBe(144);
+    expect(getForbiddenDeck('party')).toHaveLength(36);
+    expect(getForbiddenDeck('daily')).toHaveLength(36);
+    expect(getForbiddenDeck('pop')).toHaveLength(36);
+    expect(getForbiddenDeck('food')).toHaveLength(36);
   });
 
   it('every card has 4 forbidden words in both PT and EN', () => {

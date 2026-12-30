@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
+import { useImpostorDerivedState } from '@/src/features/games/impostor/hooks/useImpostorDerivedState';
+import { useImpostorGameActions } from '@/src/features/games/impostor/hooks/useImpostorGameActions';
+import { useImpostorGameScreen } from '@/src/features/games/impostor/hooks/useImpostorGameScreen';
+import { useImpostorPhaseTimers } from '@/src/features/games/impostor/hooks/useImpostorPhaseTimers';
+import { useImpostorRoundEffects } from '@/src/features/games/impostor/hooks/useImpostorRoundEffects';
 import { createImpostorRound } from '@/src/features/games/impostor/logic';
 import {
   initializeRemoteImpostorRound,
   updateRemoteImpostorRound,
 } from '@/src/features/games/impostor/realtime';
-import { useImpostorDerivedState } from '@/src/features/games/impostor/hooks/useImpostorDerivedState';
-import { useImpostorGameActions } from '@/src/features/games/impostor/hooks/useImpostorGameActions';
-import { useImpostorRoundEffects } from '@/src/features/games/impostor/hooks/useImpostorRoundEffects';
-import { useImpostorGameScreen } from '@/src/features/games/impostor/hooks/useImpostorGameScreen';
 import { ImpostorRound } from '@/src/features/games/impostor/types';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import {
@@ -70,29 +71,19 @@ export function useImpostorGameController({
   useEffect(() => {
     latestLobbyRef.current = lobby;
   }, [lobby]);
-
   useEffect(() => {
     latestRoundRef.current = round;
   }, [round]);
-
   useEffect(() => {
     latestClueInputRef.current = clueInput;
   }, [clueInput]);
-
-  const clueTurnSeconds = round?.clueTurnSeconds ?? resolveImpostorClueTurnSeconds(lobby.gameSettings);
-
-  const currentClueTurnKey =
-    round?.phase === 'clues' ? `${round.id}:${round.clueCycle}:${round.activeTurnIndex}` : null;
-
-  useEffect(() => {
-    if (pendingClueTurnKeyRef.current && pendingClueTurnKeyRef.current !== currentClueTurnKey) {
-      pendingClueTurnKeyRef.current = null;
-    }
-  }, [currentClueTurnKey]);
-
   useEffect(() => {
     resultFlicker.value = withRepeat(withTiming(1, { duration: 760 }), -1, true);
   }, [resultFlicker]);
+
+  const clueTurnSeconds = round?.clueTurnSeconds ?? resolveImpostorClueTurnSeconds(lobby.gameSettings);
+  const currentClueTurnKey =
+    round?.phase === 'clues' ? `${round.id}:${round.clueCycle}:${round.activeTurnIndex}` : null;
 
   const initializeRound = useCallback(async () => {
     try {
@@ -130,7 +121,6 @@ export function useImpostorGameController({
   const saveRound = useCallback(
     async (nextRound: ImpostorRound) => {
       setError(null);
-
       if (isRemote) {
         await updateRemoteImpostorRound(roomCode, nextRound, localDeviceId);
       } else {
@@ -208,79 +198,28 @@ export function useImpostorGameController({
     activeVotingSelection: derived.activeVotingSelection,
   });
 
-  const resultFlickerStyle = useAnimatedStyle(() => ({
-    opacity: 0.78 + resultFlicker.value * 0.22,
-  }));
-
-  useEffect(() => {
-    setRevealPlayerIndex(0);
-  }, [round?.id]);
-
-  useEffect(() => {
-    if (round?.phase !== 'reveal') {
-      setRevealPlayerIndex(0);
-      return;
-    }
-
-    setRevealPlayerIndex((current) => Math.max(0, Math.min(current, derived.localRevealPlayers.length - 1)));
-  }, [derived.localRevealPlayers.length, round?.phase]);
-
   const currentRevealPlayer = derived.localRevealPlayers[revealPlayerIndex] ?? null;
   const hasMoreRevealPlayers = revealPlayerIndex < derived.localRevealPlayers.length - 1;
 
-  useEffect(() => {
-    setHeldRevealId(null);
-  }, [currentRevealPlayer?.id]);
-
-  const handleAdvanceRevealPlayer = useCallback(() => {
-    setHeldRevealId(null);
-    setRevealPlayerIndex((current) => Math.min(current + 1, Math.max(derived.localRevealPlayers.length - 1, 0)));
-  }, [derived.localRevealPlayers.length]);
-
-  useEffect(() => {
-    if (round?.phase !== 'clues') {
-      setClueTurnRemainingSeconds(clueTurnSeconds);
-      return;
-    }
-
-    const tick = () => {
-      const deadline = round.activeTurnStartedAt + clueTurnSeconds * 1000;
-      const remainingMs = Math.max(0, deadline - Date.now());
-      setClueTurnRemainingSeconds(Math.max(0, Math.ceil(remainingMs / 1000)));
-    };
-
-    tick();
-    const intervalId = setInterval(tick, 250);
-    return () => clearInterval(intervalId);
-  }, [clueTurnSeconds, round?.activeTurnStartedAt, round?.phase]);
-
-  useEffect(() => {
-    if (
-      !round ||
-      round.phase !== 'clues' ||
-      !actions.canSubmitClue ||
-      actions.isClueCycleComplete ||
-      pendingClueTurnKeyRef.current === currentClueTurnKey
-    ) {
-      return;
-    }
-
-    const deadline = round.activeTurnStartedAt + clueTurnSeconds * 1000;
-    const remainingMs = deadline - Date.now();
-    const timeoutMs = Math.max(0, remainingMs);
-    const timeoutId = setTimeout(() => {
-      actions.handleAutoSubmitClue(latestClueInputRef.current);
-    }, timeoutMs);
-
-    return () => clearTimeout(timeoutId);
-  }, [
-    actions.canSubmitClue,
-    actions.handleAutoSubmitClue,
-    actions.isClueCycleComplete,
+  const { handleAdvanceRevealPlayer } = useImpostorPhaseTimers({
+    round,
     clueTurnSeconds,
     currentClueTurnKey,
-    round,
-  ]);
+    pendingClueTurnKeyRef,
+    latestClueInputRef,
+    canSubmitClue: actions.canSubmitClue,
+    isClueCycleComplete: actions.isClueCycleComplete,
+    handleAutoSubmitClue: actions.handleAutoSubmitClue,
+    localRevealPlayersCount: derived.localRevealPlayers.length,
+    currentRevealPlayerId: currentRevealPlayer?.id ?? null,
+    setHeldRevealId,
+    setRevealPlayerIndex,
+    setClueTurnRemainingSeconds,
+  });
+
+  const resultFlickerStyle = useAnimatedStyle(() => ({
+    opacity: 0.78 + resultFlicker.value * 0.22,
+  }));
 
   return {
     round,

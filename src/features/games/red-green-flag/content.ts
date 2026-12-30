@@ -1,3 +1,4 @@
+import { extraGreenFlags, extraRedFlags } from '@/src/features/games/red-green-flag/deck/extraFlags';
 import { greenFlagsOne, greenFlagsTwo } from '@/src/features/games/red-green-flag/deck/greenFlags';
 import { redFlagsOne, redFlagsTwo } from '@/src/features/games/red-green-flag/deck/redFlags';
 import {
@@ -11,8 +12,16 @@ import { Locale } from '@/src/i18n';
 export { FLAG_CATEGORIES };
 export type { FlagCardItem, FlagCategoryId, FlagCategoryTag };
 
-export const greenFlagsCatalog: readonly FlagCardItem[] = [...greenFlagsOne, ...greenFlagsTwo];
-export const redFlagsCatalog: readonly FlagCardItem[] = [...redFlagsOne, ...redFlagsTwo];
+export const greenFlagsCatalog: readonly FlagCardItem[] = [
+  ...greenFlagsOne,
+  ...greenFlagsTwo,
+  ...extraGreenFlags,
+];
+export const redFlagsCatalog: readonly FlagCardItem[] = [
+  ...redFlagsOne,
+  ...redFlagsTwo,
+  ...extraRedFlags,
+];
 
 export const getFlagsDeckSize = (): { green: number; red: number; total: number } => ({
   green: greenFlagsCatalog.length,

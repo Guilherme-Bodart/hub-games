@@ -1,0 +1,28 @@
+import { WordPromptDeckEntry } from '@/src/features/games/impostor/deck/types';
+
+export const wordsExtra: WordPromptDeckEntry[] = [
+  { id: 'w-ex-croissant', theme: { pt: 'Padaria', en: 'Bakery' }, civilPrompt: { pt: 'Croissant', en: 'Croissant' }, impostorHint: { pt: 'Massa', en: 'Pastry' }, tags: ['food', 'breakfast'] },
+  { id: 'w-ex-milkshake', theme: { pt: 'Lanchonete', en: 'Diner' }, civilPrompt: { pt: 'Milk-shake', en: 'Milkshake' }, impostorHint: { pt: 'Gelado', en: 'Cold' }, tags: ['drink', 'sweet'] },
+  { id: 'w-ex-waffle', theme: { pt: 'Café da manhã', en: 'Breakfast' }, civilPrompt: { pt: 'Waffle', en: 'Waffle' }, impostorHint: { pt: 'Doce', en: 'Sweet' }, tags: ['food', 'breakfast'] },
+  { id: 'w-ex-coconut', theme: { pt: 'Praia', en: 'Beach' }, civilPrompt: { pt: 'Água de coco', en: 'Coconut water' }, impostorHint: { pt: 'Refrescante', en: 'Refreshing' }, tags: ['drink', 'beach'] },
+  { id: 'w-ex-pastel', theme: { pt: 'Feira', en: 'Street market' }, civilPrompt: { pt: 'Pastel', en: 'Fried pastry' }, impostorHint: { pt: 'Crocante', en: 'Crispy' }, tags: ['food', 'snack'] },
+  { id: 'w-ex-coxinha', theme: { pt: 'Salgadinho', en: 'Party snack' }, civilPrompt: { pt: 'Coxinha', en: 'Chicken croquette' }, impostorHint: { pt: 'Festa', en: 'Party' }, tags: ['food', 'party'] },
+  { id: 'w-ex-airport', theme: { pt: 'Viagem', en: 'Travel' }, civilPrompt: { pt: 'Aeroporto', en: 'Airport' }, impostorHint: { pt: 'Embarque', en: 'Boarding' }, tags: ['place', 'travel'] },
+  { id: 'w-ex-lighthouse', theme: { pt: 'Litoral', en: 'Coast' }, civilPrompt: { pt: 'Farol', en: 'Lighthouse' }, impostorHint: { pt: 'Luz', en: 'Light' }, tags: ['place', 'sea'] },
+  { id: 'w-ex-museum', theme: { pt: 'Cultura', en: 'Culture' }, civilPrompt: { pt: 'Museu', en: 'Museum' }, impostorHint: { pt: 'História', en: 'History' }, tags: ['place', 'culture'] },
+  { id: 'w-ex-observatory', theme: { pt: 'Ciência', en: 'Science' }, civilPrompt: { pt: 'Observatório', en: 'Observatory' }, impostorHint: { pt: 'Estrelas', en: 'Stars' }, tags: ['place', 'science'] },
+  { id: 'w-ex-submarine', theme: { pt: 'Exploração', en: 'Exploration' }, civilPrompt: { pt: 'Submarino', en: 'Submarine' }, impostorHint: { pt: 'Oceano', en: 'Ocean' }, tags: ['transport', 'sea'] },
+  { id: 'w-ex-hotairballoon', theme: { pt: 'Aventura', en: 'Adventure' }, civilPrompt: { pt: 'Balão de ar quente', en: 'Hot air balloon' }, impostorHint: { pt: 'Altura', en: 'Height' }, tags: ['transport', 'sky'] },
+  { id: 'w-ex-skateboard', theme: { pt: 'Esporte urbano', en: 'Street sport' }, civilPrompt: { pt: 'Skate', en: 'Skateboard' }, impostorHint: { pt: 'Rodas', en: 'Wheels' }, tags: ['sport', 'street'] },
+  { id: 'w-ex-archery', theme: { pt: 'Olimpíadas', en: 'Olympics' }, civilPrompt: { pt: 'Arco e flecha', en: 'Archery' }, impostorHint: { pt: 'Mira', en: 'Aim' }, tags: ['sport', 'precision'] },
+  { id: 'w-ex-chess', theme: { pt: 'Estratégia', en: 'Strategy' }, civilPrompt: { pt: 'Xadrez', en: 'Chess' }, impostorHint: { pt: 'Tabuleiro', en: 'Board' }, tags: ['game', 'classic'] },
+  { id: 'w-ex-karaoke', theme: { pt: 'Diversão', en: 'Fun' }, civilPrompt: { pt: 'Karaokê', en: 'Karaoke' }, impostorHint: { pt: 'Microfone', en: 'Microphone' }, tags: ['party', 'music'] },
+  { id: 'w-ex-accordion', theme: { pt: 'Música', en: 'Music' }, civilPrompt: { pt: 'Sanfona', en: 'Accordion' }, impostorHint: { pt: 'Instrumento', en: 'Instrument' }, tags: ['music', 'folk'] },
+  { id: 'w-ex-telescope', theme: { pt: 'Espaço', en: 'Space' }, civilPrompt: { pt: 'Telescópio', en: 'Telescope' }, impostorHint: { pt: 'Lente', en: 'Lens' }, tags: ['object', 'science'] },
+  { id: 'w-ex-compass', theme: { pt: 'Trilha', en: 'Hiking' }, civilPrompt: { pt: 'Bússola', en: 'Compass' }, impostorHint: { pt: 'Direção', en: 'Direction' }, tags: ['object', 'travel'] },
+  { id: 'w-ex-hammock', theme: { pt: 'Descanso', en: 'Rest' }, civilPrompt: { pt: 'Rede de descanso', en: 'Hammock' }, impostorHint: { pt: 'Balanço', en: 'Swing' }, tags: ['home', 'relax'] },
+  { id: 'w-ex-vinyl', theme: { pt: 'Retrô', en: 'Retro' }, civilPrompt: { pt: 'Disco de vinil', en: 'Vinyl record' }, impostorHint: { pt: 'Som', en: 'Sound' }, tags: ['music', 'retro'] },
+  { id: 'w-ex-camera', theme: { pt: 'Memórias', en: 'Memories' }, civilPrompt: { pt: 'Câmera polaroid', en: 'Polaroid camera' }, impostorHint: { pt: 'Foto', en: 'Photo' }, tags: ['object', 'art'] },
+  { id: 'w-ex-backpack', theme: { pt: 'Rotina', en: 'Routine' }, civilPrompt: { pt: 'Mochila', en: 'Backpack' }, impostorHint: { pt: 'Carregar', en: 'Carry' }, tags: ['object', 'daily'] },
+  { id: 'w-ex-bonfire', theme: { pt: 'Acampamento', en: 'Camping' }, civilPrompt: { pt: 'Fogueira', en: 'Bonfire' }, impostorHint: { pt: 'Calor', en: 'Warmth' }, tags: ['nature', 'camp'] },
+];

@@ -64,9 +64,9 @@ const buildLobby = (mode: 'words' | 'questions' = 'words'): HybridLobbyState => 
 });
 
 describe('Impostor logic', () => {
-  it('ships expanded decks with 120 words and 50 questions', () => {
-    expect(getPromptDeckSize('words')).toBe(120);
-    expect(getPromptDeckSize('questions')).toBe(50);
+  it('ships expanded decks with 144 words and 66 questions', () => {
+    expect(getPromptDeckSize('words')).toBe(144);
+    expect(getPromptDeckSize('questions')).toBe(66);
   });
 
   it('blocks self-voting in voting phase', () => {

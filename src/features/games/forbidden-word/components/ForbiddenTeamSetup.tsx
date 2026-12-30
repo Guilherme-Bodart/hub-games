@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { FORBIDDEN_CATEGORIES, ForbiddenCategoryId } from '@/src/features/games/forbidden-word/content';
+import { forbiddenTeamSetupStyles as styles } from '@/src/features/games/forbidden-word/styles/forbiddenTeamSetupStyles';
 import {
   ForbiddenPlayer,
   ForbiddenRoundCount,
@@ -255,54 +256,3 @@ export function ForbiddenTeamSetup({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { gap: 16 },
-  flex: { flex: 1 },
-  group: { gap: 8 },
-  splitRow: { flexDirection: 'row', gap: 12 },
-  row: { flexDirection: 'row', gap: 6 },
-  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  label: { fontSize: 10, lineHeight: 14, letterSpacing: 0.8 },
-  chip: {
-    flex: 1,
-    minHeight: 36,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
-  chipText: { fontSize: 13, lineHeight: 17, fontWeight: '700' },
-  catPill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  catText: { fontSize: 12, lineHeight: 15, fontWeight: '600' },
-  teamsList: { gap: 10 },
-  teamCard: {
-    borderWidth: 1,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  teamHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  teamDot: { width: 10, height: 10, borderRadius: 999 },
-  teamName: { flex: 1, fontSize: 15, lineHeight: 20 },
-  teamCount: { fontSize: 12, lineHeight: 16 },
-  membersWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  memberChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingLeft: 4,
-    paddingRight: 9,
-    paddingVertical: 4,
-  },
-  memberName: { fontSize: 12, lineHeight: 16, maxWidth: 96 },
-});

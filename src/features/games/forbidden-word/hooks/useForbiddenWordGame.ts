@@ -19,49 +19,17 @@ import {
 } from '@/src/features/games/forbidden-word/realtime';
 import {
   ForbiddenGameState,
-  ForbiddenPlayer,
   ForbiddenRoundCount,
   ForbiddenTurnDuration,
 } from '@/src/features/games/forbidden-word/types/forbiddenWord.types';
+import {
+  advanceForbiddenDeckState,
+  createInitialForbiddenState,
+  extractForbiddenPlayers,
+} from '@/src/features/games/forbidden-word/utils/forbiddenWordState.utils';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import { Locale } from '@/src/i18n';
 import { triggerGameFeedback, triggerHaptic } from '@/src/ui/feedback';
-
-const createInitialState = (
-  players: ForbiddenPlayer[],
-  isPt: boolean,
-  category: ForbiddenCategoryId = 'all',
-  teamCount = 2,
-  totalRounds: ForbiddenRoundCount = 3,
-  turnDuration: ForbiddenTurnDuration = 45
-): ForbiddenGameState => ({
-  roundId: `fw-${Date.now()}`,
-  phase: 'setup',
-  category,
-  turnDuration,
-  totalRounds,
-  currentRound: 1,
-  players,
-  teams: buildBalancedTeams(players, teamCount, isPt),
-  activeTeamIndex: 0,
-  cardIndex: 0,
-  deckIds: getForbiddenDeck(category, true).map((c) => c.id),
-  turnStartedAt: 0,
-  turnHits: 0,
-  turnBuzzes: 0,
-  updatedAt: Date.now(),
-});
-
-const advanceDeckState = (state: ForbiddenGameState): Pick<ForbiddenGameState, 'cardIndex' | 'deckIds'> => {
-  const nextIndex = state.cardIndex + 1;
-  if (nextIndex >= state.deckIds.length) {
-    return {
-      cardIndex: 0,
-      deckIds: getForbiddenDeck(state.category, true).map((c) => c.id),
-    };
-  }
-  return { cardIndex: nextIndex, deckIds: state.deckIds };
-};
 
 export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], locale: Locale) {
   const isPt = locale === 'pt';
@@ -69,19 +37,7 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
   const roomCode = lobby.roomCode;
   const localDeviceId = lobby.selectedDeviceId;
 
-  const players = useMemo<ForbiddenPlayer[]>(
-    () =>
-      (isRemote ? lobby.devices.filter((d) => d.isConnected) : lobby.devices).flatMap((device) =>
-        device.players.map((p) => ({
-          id: p.id,
-          name: p.name,
-          avatarId: p.avatarId,
-          deviceId: device.id,
-          isHost: p.isHost,
-        }))
-      ),
-    [isRemote, lobby.devices]
-  );
+  const players = useMemo(() => extractForbiddenPlayers(lobby, isRemote), [isRemote, lobby]);
 
   const localPlayerIds = useMemo(() => {
     const dev = lobby.devices.find((d) => d.id === localDeviceId);
@@ -94,7 +50,9 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
     return Boolean(dev?.players.some((p) => p.isHost));
   }, [isRemote, lobby.devices, localDeviceId]);
 
-  const [state, setState] = useState<ForbiddenGameState>(() => createInitialState(players, isPt));
+  const [state, setState] = useState<ForbiddenGameState>(() =>
+    createInitialForbiddenState(players, isPt)
+  );
   const [error, setError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(45);
   const [rulesVisible, setRulesVisible] = useState(false);
@@ -172,10 +130,7 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
   const handleChangeTeamCount = useCallback(
     (count: number) => {
       triggerHaptic('selection');
-      applyUpdate((curr) => ({
-        ...curr,
-        teams: buildBalancedTeams(curr.players, count, isPt),
-      }));
+      applyUpdate((curr) => ({ ...curr, teams: buildBalancedTeams(curr.players, count, isPt) }));
     },
     [applyUpdate, isPt]
   );
@@ -212,10 +167,7 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
   const handleMovePlayer = useCallback(
     (playerId: string, targetTeamId: string) => {
       triggerHaptic('selection');
-      applyUpdate((curr) => ({
-        ...curr,
-        teams: movePlayerToTeam(curr.teams, playerId, targetTeamId),
-      }));
+      applyUpdate((curr) => ({ ...curr, teams: movePlayerToTeam(curr.teams, playerId, targetTeamId) }));
     },
     [applyUpdate]
   );
@@ -246,14 +198,12 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
     triggerHaptic('success');
     applyUpdate((curr) => {
       if (curr.phase !== 'playing') return curr;
-      const nextDeck = advanceDeckState(curr);
-      const nextTeams = curr.teams.map((team, idx) =>
-        idx === curr.activeTeamIndex ? { ...team, score: team.score + 1 } : team
-      );
       return {
         ...curr,
-        ...nextDeck,
-        teams: nextTeams,
+        ...advanceForbiddenDeckState(curr),
+        teams: curr.teams.map((team, idx) =>
+          idx === curr.activeTeamIndex ? { ...team, score: team.score + 1 } : team
+        ),
         turnHits: curr.turnHits + 1,
       };
     });
@@ -261,22 +211,18 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
 
   const handleSkip = useCallback(() => {
     triggerHaptic('selection');
-    applyUpdate((curr) => {
-      if (curr.phase !== 'playing') return curr;
-      return { ...curr, ...advanceDeckState(curr) };
-    });
+    applyUpdate((curr) =>
+      curr.phase !== 'playing' ? curr : { ...curr, ...advanceForbiddenDeckState(curr) }
+    );
   }, [applyUpdate]);
 
   const handleBuzz = useCallback(() => {
     triggerGameFeedback('error');
-    applyUpdate((curr) => {
-      if (curr.phase !== 'playing') return curr;
-      return {
-        ...curr,
-        ...advanceDeckState(curr),
-        turnBuzzes: curr.turnBuzzes + 1,
-      };
-    });
+    applyUpdate((curr) =>
+      curr.phase !== 'playing'
+        ? curr
+        : { ...curr, ...advanceForbiddenDeckState(curr), turnBuzzes: curr.turnBuzzes + 1 }
+    );
   }, [applyUpdate]);
 
   const handleNextTurn = useCallback(() => {
@@ -288,7 +234,7 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
       const finished = wrapped && nextRound > curr.totalRounds;
       return {
         ...curr,
-        ...advanceDeckState(curr),
+        ...advanceForbiddenDeckState(curr),
         phase: finished ? 'finished' : 'preTurn',
         activeTeamIndex: nextTeamIndex,
         currentRound: finished ? curr.totalRounds : nextRound,
@@ -301,7 +247,7 @@ export function useForbiddenWordGame(lobby: GameRuntimeScreenProps['lobby'], loc
   const handleNewGame = useCallback(() => {
     triggerGameFeedback('confirm');
     applyUpdate((curr) =>
-      createInitialState(
+      createInitialForbiddenState(
         curr.players,
         isPt,
         curr.category,

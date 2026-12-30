@@ -1,15 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
+import { ForbiddenRulesModal } from '@/src/features/games/forbidden-word/components/ForbiddenRulesModal';
 import { ForbiddenTeamScoreboard } from '@/src/features/games/forbidden-word/components/ForbiddenTeamScoreboard';
 import { ForbiddenTeamSetup } from '@/src/features/games/forbidden-word/components/ForbiddenTeamSetup';
 import { ForbiddenTurnSummary } from '@/src/features/games/forbidden-word/components/ForbiddenTurnSummary';
 import { ForbiddenWordCard } from '@/src/features/games/forbidden-word/components/ForbiddenWordCard';
 import { useForbiddenWordGame } from '@/src/features/games/forbidden-word/hooks/useForbiddenWordGame';
+import { forbiddenWordScreenStyles as styles } from '@/src/features/games/forbidden-word/styles/forbiddenWordScreenStyles';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import { useI18n } from '@/src/i18n';
 import { getGameAccent, useTheme } from '@/src/theme';
-import { AvatarSprite, Button, GameScreenShell, GameTopBar, Modal } from '@/src/ui/atoms';
+import { AvatarSprite, Button, GameScreenShell, GameTopBar } from '@/src/ui/atoms';
 
 export function ForbiddenWordScreen({ lobby, onExitLobby }: GameRuntimeScreenProps) {
   const { theme } = useTheme();
@@ -242,47 +244,11 @@ export function ForbiddenWordScreen({ lobby, onExitLobby }: GameRuntimeScreenPro
         ) : null}
       </View>
 
-      <Modal
+      <ForbiddenRulesModal
         visible={game.rulesVisible}
-        title={isPt ? 'Regras · Palavra Proibida' : 'Rules · Forbidden Word'}
-        onClose={() => game.setRulesVisible(false)}>
-        <Text style={[styles.rulesText, { color: theme.semantic.text.secondary }]}>
-          {isPt
-            ? '1. Dividam a mesa em 2 a 6 times (tamanhos ímpares funcionam normalmente).'
-            : '1. Split the table into 2 to 6 teams (odd sizes work automatically).'}
-        </Text>
-        <Text style={[styles.rulesText, { color: theme.semantic.text.secondary }]}>
-          {isPt
-            ? '2. Na vez de um time, 1 jogador explica a palavra sem falar as 4 proibidas.'
-            : '2. On a team turn, 1 player gives clues without saying the 4 forbidden words.'}
-        </Text>
-        <Text style={[styles.rulesText, { color: theme.semantic.text.secondary }]}>
-          {isPt
-            ? '3. Só o próximo time da fila fiscaliza a BUZINA (evita pular várias cartas juntas).'
-            : '3. Only the next team in rotation controls the BUZZER.'}
-        </Text>
-      </Modal>
+        isPt={isPt}
+        onClose={() => game.setRulesVisible(false)}
+      />
     </GameScreenShell>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  scrollContent: { flexGrow: 1, gap: 18, paddingTop: 8, paddingBottom: 16, paddingHorizontal: 4 },
-  heroCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 12 },
-  teamBadge: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
-  teamBadgeText: { fontSize: 13, lineHeight: 17, fontWeight: '700' },
-  avatarHalo: {
-    width: 100,
-    height: 100,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-  },
-  heroTitle: { fontSize: 26, lineHeight: 32, textAlign: 'center' },
-  heroHint: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  footerRow: { flexDirection: 'row', gap: 10, paddingTop: 10, paddingBottom: 4 },
-  rulesText: { fontSize: 14, lineHeight: 20, marginBottom: 8 },
-});

@@ -1,5 +1,7 @@
 import { extraSintoniaThemesEn } from '@/src/features/games/sintonia/deck/extraThemesEn';
 import { extraSintoniaThemesPt } from '@/src/features/games/sintonia/deck/extraThemesPt';
+import { extraSintoniaThemesTwoEn } from '@/src/features/games/sintonia/deck/extraThemesTwoEn';
+import { extraSintoniaThemesTwoPt } from '@/src/features/games/sintonia/deck/extraThemesTwoPt';
 import { Locale } from '@/src/i18n';
 
 export type SintoniaThemeCategory = {
@@ -114,8 +116,16 @@ const sintoniaThemesEn: readonly SintoniaThemeCategory[] = [
   { prompt: 'Activities that make time fly the most', lowLabel: 'slow', highLabel: 'absorbing' },
 ] as const;
 
-const allSintoniaThemesPt = [...sintoniaThemesPt, ...extraSintoniaThemesPt];
-const allSintoniaThemesEn = [...sintoniaThemesEn, ...extraSintoniaThemesEn];
+const allSintoniaThemesPt = [
+  ...sintoniaThemesPt,
+  ...extraSintoniaThemesPt,
+  ...extraSintoniaThemesTwoPt,
+];
+const allSintoniaThemesEn = [
+  ...sintoniaThemesEn,
+  ...extraSintoniaThemesEn,
+  ...extraSintoniaThemesTwoEn,
+];
 
 export const getSintoniaThemes = (locale: Locale): readonly SintoniaThemeCategory[] =>
   locale === 'en' ? allSintoniaThemesEn : allSintoniaThemesPt;

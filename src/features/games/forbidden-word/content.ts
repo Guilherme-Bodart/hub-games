@@ -1,4 +1,5 @@
 import { dailyCards, partyCards } from '@/src/features/games/forbidden-word/deck/partOne';
+import { extraForbiddenCards } from '@/src/features/games/forbidden-word/deck/partThree';
 import { foodCards, popCards } from '@/src/features/games/forbidden-word/deck/partTwo';
 import {
   FORBIDDEN_CATEGORIES,
@@ -15,6 +16,7 @@ export const forbiddenCardsCatalog: readonly ForbiddenCardItem[] = [
   ...dailyCards,
   ...popCards,
   ...foodCards,
+  ...extraForbiddenCards,
 ];
 
 export const getForbiddenDeckSize = (): number => forbiddenCardsCatalog.length;

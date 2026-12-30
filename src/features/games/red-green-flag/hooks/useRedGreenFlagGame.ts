@@ -19,35 +19,16 @@ import {
   RedGreenFlagPhase,
   RedGreenFlagRemoteState,
 } from '@/src/features/games/red-green-flag/types/redGreenFlag.types';
+import {
+  createInitialFlagState,
+  extractFlagPlayers,
+  shuffleFlagItems,
+} from '@/src/features/games/red-green-flag/utils/redGreenFlagState.utils';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import { Locale } from '@/src/i18n';
 import { triggerGameFeedback, triggerHaptic } from '@/src/ui/feedback';
 
 export type { CandidateSubmission, FlagPlayer, RedGreenFlagPhase };
-
-const shuffleArray = <T,>(items: T[]): T[] => {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-};
-
-const createInitialState = (
-  players: FlagPlayer[],
-  category: FlagCategoryId = 'all',
-  singleIndex = 0
-): RedGreenFlagRemoteState => ({
-  roundId: `rgf-${Date.now()}`,
-  category,
-  players,
-  singleIndex,
-  phase: 'building',
-  submissions: [],
-  winningCupidId: null,
-  updatedAt: Date.now(),
-});
 
 export function useRedGreenFlagGame(lobby: GameRuntimeScreenProps['lobby'], locale: Locale) {
   const isPt = locale === 'pt';
@@ -55,19 +36,7 @@ export function useRedGreenFlagGame(lobby: GameRuntimeScreenProps['lobby'], loca
   const roomCode = lobby.roomCode;
   const localDeviceId = lobby.selectedDeviceId;
 
-  const players = useMemo<FlagPlayer[]>(
-    () =>
-      (isRemote ? lobby.devices.filter((d) => d.isConnected) : lobby.devices).flatMap((device) =>
-        device.players.map((p) => ({
-          id: p.id,
-          name: p.name,
-          avatarId: p.avatarId,
-          deviceId: device.id,
-          isHost: p.isHost,
-        }))
-      ),
-    [isRemote, lobby.devices]
-  );
+  const players = useMemo(() => extractFlagPlayers(lobby, isRemote), [isRemote, lobby]);
 
   const localPlayers = useMemo(() => {
     if (!isRemote) return players;
@@ -89,7 +58,9 @@ export function useRedGreenFlagGame(lobby: GameRuntimeScreenProps['lobby'], loca
     [isRemote, localPlayers]
   );
 
-  const [state, setState] = useState<RedGreenFlagRemoteState>(() => createInitialState(players));
+  const [state, setState] = useState<RedGreenFlagRemoteState>(() =>
+    createInitialFlagState(players)
+  );
   const [activeCupidTurn, setActiveCupidTurn] = useState(0);
   const [isCupidHandoff, setIsCupidHandoff] = useState(false);
   const [selectedGreen, setSelectedGreen] = useState<string | null>(null);
@@ -153,8 +124,8 @@ export function useRedGreenFlagGame(lobby: GameRuntimeScreenProps['lobby'], loca
     const redsPool = freshReds.length >= 3 ? freshReds : allReds;
 
     return {
-      greens: shuffleArray(greensPool).slice(0, 3),
-      reds: shuffleArray(redsPool).slice(0, 3),
+      greens: shuffleFlagItems(greensPool).slice(0, 3),
+      reds: shuffleFlagItems(redsPool).slice(0, 3),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.category, state.roundId, locale, activeCupidTurn, currentCupid?.id, handSeed]);
@@ -256,11 +227,7 @@ export function useRedGreenFlagGame(lobby: GameRuntimeScreenProps['lobby'], loca
     if (!state.winningCupidId) return;
     triggerGameFeedback('result');
     if (isRemote) {
-      void mutateRemoteFlagStateTx(
-        roomCode,
-        (curr) => ({ ...curr, phase: 'result' }),
-        localDeviceId
-      );
+      void mutateRemoteFlagStateTx(roomCode, (curr) => ({ ...curr, phase: 'result' }), localDeviceId);
     } else {
       setState((curr) => ({ ...curr, phase: 'result' }));
     }
@@ -268,7 +235,7 @@ export function useRedGreenFlagGame(lobby: GameRuntimeScreenProps['lobby'], loca
 
   const handleStartNextRound = useCallback(() => {
     const nextSingleIndex = (state.singleIndex + 1) % Math.max(state.players.length, 1);
-    const fresh = createInitialState(state.players, state.category, nextSingleIndex);
+    const fresh = createInitialFlagState(state.players, state.category, nextSingleIndex);
     setActiveCupidTurn(0);
     setIsCupidHandoff(false);
     setSelectedGreen(null);

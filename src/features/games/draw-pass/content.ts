@@ -15,6 +15,12 @@ import {
   dailyPromptsExtra,
   partyPromptsExtra,
 } from '@/src/features/games/draw-pass/deck/partFour';
+import {
+  animalsPromptsPartFive,
+  chaosPromptsPartFive,
+  dailyPromptsPartFive,
+  partyPromptsPartFive,
+} from '@/src/features/games/draw-pass/deck/partFive';
 import { Locale } from '@/src/i18n';
 
 export { DRAW_CATEGORIES };
@@ -23,12 +29,16 @@ export type { DrawCategoryId, DrawCategoryTag, DrawPromptItem };
 export const drawPromptsCatalog: readonly DrawPromptItem[] = [
   ...animalsPrompts,
   ...animalsPromptsExtra,
+  ...animalsPromptsPartFive,
   ...chaosPrompts,
   ...chaosPromptsExtra,
+  ...chaosPromptsPartFive,
   ...partyPrompts,
   ...partyPromptsExtra,
+  ...partyPromptsPartFive,
   ...dailyPrompts,
   ...dailyPromptsExtra,
+  ...dailyPromptsPartFive,
 ];
 
 export const getDrawDeckSize = (): number => drawPromptsCatalog.length;

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   ImpostorCluesPhase,
@@ -11,12 +10,14 @@ import {
   ImpostorRulesModal,
   ImpostorVotingPhase,
 } from '@/src/features/games/impostor/components';
+import { ImpostorEmptyState } from '@/src/features/games/impostor/components/ImpostorEmptyState';
+import { ImpostorStickyFooter } from '@/src/features/games/impostor/components/ImpostorStickyFooter';
 import { useImpostorGameController } from '@/src/features/games/impostor/hooks/useImpostorGameController';
 import { styles } from '@/src/features/games/impostor/styles/impostorStyles';
 import { GameRuntimeScreenProps } from '@/src/features/games/types';
 import { useI18n } from '@/src/i18n';
 import { getGameAccent, useTheme } from '@/src/theme';
-import { Button, Card, GameScreenShell } from '@/src/ui/atoms';
+import { Button, GameScreenShell } from '@/src/ui/atoms';
 import { triggerGameFeedback } from '@/src/ui/feedback';
 
 export function ImpostorGameScreen({ lobby, onExitLobby, setShellPhase }: GameRuntimeScreenProps) {
@@ -37,39 +38,21 @@ export function ImpostorGameScreen({ lobby, onExitLobby, setShellPhase }: GameRu
 
   if (!game.round) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.semantic.bg.app }]}>
-        <View style={styles.emptyWrap}>
-          <Card
-            title={game.copy.title}
-            subtitle={
-              game.error ||
-              (game.isPt
-                ? 'Aguardando configuração da rodada. O host pode iniciar novamente.'
-                : 'Waiting for round setup. The host can start again.')
-            }>
-            <View style={styles.emptyActions}>
-              {game.isHostDevice ? (
-                <Button
-                  label={game.copy.newRound}
-                  color={accent.primary}
-                  onPress={() => {
-                    triggerGameFeedback('confirm');
-                    void game.initializeRound();
-                  }}
-                />
-              ) : null}
-              <Button
-                label={game.copy.back}
-                variant="secondary"
-                onPress={() => {
-                  triggerGameFeedback('warning');
-                  void game.handleExitLobby();
-                }}
-              />
-            </View>
-          </Card>
-        </View>
-      </SafeAreaView>
+      <ImpostorEmptyState
+        title={game.copy.title}
+        subtitle={
+          game.error ||
+          (game.isPt
+            ? 'Aguardando configuração da rodada. O host pode iniciar novamente.'
+            : 'Waiting for round setup. The host can start again.')
+        }
+        newRoundLabel={game.copy.newRound}
+        backLabel={game.copy.back}
+        accentColor={accent.primary}
+        showNewRound={game.isHostDevice}
+        onNewRound={() => void game.initializeRound()}
+        onBack={() => void game.handleExitLobby()}
+      />
     );
   }
 
@@ -244,49 +227,20 @@ export function ImpostorGameScreen({ lobby, onExitLobby, setShellPhase }: GameRu
               ) : null}
             </ScrollView>
 
-            {game.round.phase === 'voting' ? (
-              <View style={styles.stickyFooter}>
-                <Button
-                  label={
-                    game.activeVotingPlayerId
-                      ? game.isPt
-                        ? 'Confirmar voto'
-                        : 'Confirm vote'
-                      : game.isPt
-                        ? 'Aguardando votos locais'
-                        : 'Waiting for local votes'
-                  }
-                  color={accent.primary}
-                  disabled={game.isConfirmVoteDisabled}
-                  onPress={game.handleConfirmVoting}
-                  size="lg"
-                />
-              </View>
-            ) : null}
-
-            {game.round.phase === 'result' && game.resultStage >= game.resultActionsAt ? (
-              <View style={styles.stickyFooter}>
-                <Button
-                  label={game.copy.newRound}
-                  color={accent.primary}
-                  onPress={() => {
-                    triggerGameFeedback('confirm');
-                    void game.initializeRound();
-                  }}
-                  disabled={game.isRemote && !game.isHostDevice}
-                  size="lg"
-                />
-                <Button
-                  label={game.copy.back}
-                  variant="secondary"
-                  onPress={() => {
-                    triggerGameFeedback('warning');
-                    void game.handleExitLobby();
-                  }}
-                  size="lg"
-                />
-              </View>
-            ) : null}
+            <ImpostorStickyFooter
+              phase={game.round.phase}
+              isPt={game.isPt}
+              accentColor={accent.primary}
+              activeVotingPlayerId={game.activeVotingPlayerId}
+              isConfirmVoteDisabled={game.isConfirmVoteDisabled}
+              onConfirmVoting={game.handleConfirmVoting}
+              showResultActions={game.resultStage >= game.resultActionsAt}
+              newRoundLabel={game.copy.newRound}
+              backLabel={game.copy.back}
+              disableNewRound={game.isRemote && !game.isHostDevice}
+              onNewRound={() => void game.initializeRound()}
+              onBack={() => void game.handleExitLobby()}
+            />
           </KeyboardAvoidingView>
         )}
       </GameScreenShell>

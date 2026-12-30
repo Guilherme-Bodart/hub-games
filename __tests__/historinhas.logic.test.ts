@@ -4,12 +4,12 @@ import {
 } from '@/src/features/games/historinhas/content';
 
 describe('Historinhas deck', () => {
-  it('ships 40 complete stories (10 per category)', () => {
-    expect(getStoriesDeckSize()).toBe(40);
-    expect(getStoriesDeck('mystery')).toHaveLength(10);
-    expect(getStoriesDeck('funny')).toHaveLength(10);
-    expect(getStoriesDeck('daily')).toHaveLength(10);
-    expect(getStoriesDeck('spooky')).toHaveLength(10);
+  it('ships 52 complete stories (13 per category)', () => {
+    expect(getStoriesDeckSize()).toBe(52);
+    expect(getStoriesDeck('mystery')).toHaveLength(13);
+    expect(getStoriesDeck('funny')).toHaveLength(13);
+    expect(getStoriesDeck('daily')).toHaveLength(13);
+    expect(getStoriesDeck('spooky')).toHaveLength(13);
   });
 
   it('every story has title, riddle, and solution in both PT and EN', () => {

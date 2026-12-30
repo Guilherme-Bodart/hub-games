@@ -6,8 +6,8 @@ import {
 } from '@/src/features/games/red-green-flag/content';
 
 describe('Red Flag / Green Flag deck', () => {
-  it('ships expanded deck with 60 green and 60 red flags (120 total)', () => {
-    expect(getFlagsDeckSize()).toEqual({ green: 60, red: 60, total: 120 });
+  it('ships expanded deck with 80 green and 80 red flags (160 total)', () => {
+    expect(getFlagsDeckSize()).toEqual({ green: 80, red: 80, total: 160 });
   });
 
   it('filters flags by category in both PT and EN', () => {
